@@ -1,5 +1,5 @@
 <!--
-AnimCJK 2016-2019 Copyright Francois Mizessyn - https://github.com/parsimonhi/animCJK
+AnimCJK 2016-2023 Copyright FM&SH - https://github.com/parsimonhi/animCJK
 Derived from:
     MakeMeAHanzi project - https://github.com/skishore/makemeahanzi
     Arphic PL KaitiM GB font
@@ -48,12 +48,12 @@ svg.acjk path[id] {fill:#ccc;}
 	<clipPath id="z34923c7"><use xlink:href="#z34923d7"/></clipPath>
 	<clipPath id="z34923c8"><use xlink:href="#z34923d8"/></clipPath>
 </defs>
-<path style="--d:1s;" pathLength="3333" clip-path="url(#z34923c1)" d="M295 86L373 126L434 192"/>
-<path style="--d:2s;" pathLength="3333" clip-path="url(#z34923c2)" d="M106 371L198 381L373 314L422 340L243 575L65 736"/>
-<path style="--d:3s;" pathLength="3333" clip-path="url(#z34923c3)" d="M315 537L318 900"/>
-<path style="--d:4s;" pathLength="3333" clip-path="url(#z34923c4)" d="M481 422L501 459L436 524"/>
-<path style="--d:5s;" pathLength="3333" clip-path="url(#z34923c5)" d="M393 530L472 577L482 610"/>
-<path style="--d:6s;" pathLength="3333" clip-path="url(#z34923c6)" d="M762 103L793 153L757 207L651 328L562 386"/>
-<path style="--d:7s;" pathLength="3333" clip-path="url(#z34923c7)" d="M768 340L796 389L761 437L656 545L557 608"/>
-<path style="--d:8s;" pathLength="3333" clip-path="url(#z34923c8)" d="M799 552L835 603L751 723L603 867L461 950"/>
+<path style="--d:1s;" pathLength="3333" clip-path="url(#z34923c1)" d="M295 81L401 150L423 200"/>
+<path style="--d:2s;" pathLength="3333" clip-path="url(#z34923c2)" d="M108 373L180 385L374 313L421 339L240 579L66 738"/>
+<path style="--d:3s;" pathLength="3333" clip-path="url(#z34923c3)" d="M305 528L322 588L316 902"/>
+<path style="--d:4s;" pathLength="3333" clip-path="url(#z34923c4)" d="M480 420L504 456L436 527"/>
+<path style="--d:5s;" pathLength="3333" clip-path="url(#z34923c5)" d="M393 530L469 575L487 609"/>
+<path style="--d:6s;" pathLength="3333" clip-path="url(#z34923c6)" d="M761 100L791 160L685 297L563 385"/>
+<path style="--d:7s;" pathLength="3333" clip-path="url(#z34923c7)" d="M768 340L796 388L751 449L560 609"/>
+<path style="--d:8s;" pathLength="3333" clip-path="url(#z34923c8)" d="M798 549L833 610L744 731L631 845L466 949"/>
 </svg>

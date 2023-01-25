@@ -1,5 +1,5 @@
 <!--
-AnimCJK 2016-2019 Copyright Francois Mizessyn - https://github.com/parsimonhi/animCJK
+AnimCJK 2016-2023 Copyright FM&SH - https://github.com/parsimonhi/animCJK
 Derived from:
     MakeMeAHanzi project - https://github.com/skishore/makemeahanzi
     Arphic PL KaitiM GB font
@@ -48,12 +48,12 @@ svg.acjk path[id] {fill:#ccc;}
 	<clipPath id="z30452c7"><use xlink:href="#z30452d7"/></clipPath>
 	<clipPath id="z30452c8"><use xlink:href="#z30452d8"/></clipPath>
 </defs>
-<path style="--d:1s;" pathLength="3333" clip-path="url(#z30452c1)" d="M311 247L822 197"/>
-<path style="--d:2s;" pathLength="3333" clip-path="url(#z30452c2)" d="M505 45L561 96L499 373"/>
-<path style="--d:3s;" pathLength="3333" clip-path="url(#z30452c3)" d="M345 376L385 430L381 775"/>
-<path style="--d:4s;" pathLength="3333" clip-path="url(#z30452c4)" d="M407 393L647 364L694 392L689 813"/>
-<path style="--d:5s;" pathLength="3333" clip-path="url(#z30452c5)" d="M412 520L618 484"/>
-<path style="--d:6s;" pathLength="3333" clip-path="url(#z30452c6)" d="M414 619L617 587"/>
-<path style="--d:7s;" pathLength="3333" clip-path="url(#z30452c7)" d="M408 743L644 707"/>
-<path style="--d:8s;" pathLength="3333" clip-path="url(#z30452c8)" d="M190 495L242 527L220 897L732 872L889 890"/>
+<path style="--d:1s;" pathLength="3333" clip-path="url(#z30452c1)" d="M312 246L404 252L724 196L822 201"/>
+<path style="--d:2s;" pathLength="3333" clip-path="url(#z30452c2)" d="M502 42L561 93L499 379"/>
+<path style="--d:3s;" pathLength="3333" clip-path="url(#z30452c3)" d="M344 378L383 419L380 775"/>
+<path style="--d:4s;" pathLength="3333" clip-path="url(#z30452c4)" d="M400 393L650 363L694 394L678 744L692 813"/>
+<path style="--d:5s;" pathLength="3333" clip-path="url(#z30452c5)" d="M409 517L615 483"/>
+<path style="--d:6s;" pathLength="3333" clip-path="url(#z30452c6)" d="M408 618L617 586"/>
+<path style="--d:7s;" pathLength="3333" clip-path="url(#z30452c7)" d="M404 738L644 711"/>
+<path style="--d:8s;" pathLength="3333" clip-path="url(#z30452c8)" d="M187 487L242 532L217 894L732 872L890 885"/>
 </svg>

@@ -1,5 +1,5 @@
 <!--
-AnimCJK 2016-2019 Copyright Francois Mizessyn - https://github.com/parsimonhi/animCJK
+AnimCJK 2016-2023 Copyright FM&SH - https://github.com/parsimonhi/animCJK
 Derived from:
     MakeMeAHanzi project - https://github.com/skishore/makemeahanzi
     Arphic PL KaitiM GB font
@@ -48,12 +48,12 @@ svg.acjk path[id] {fill:#ccc;}
 	<clipPath id="z30452c7"><use xlink:href="#z30452d7"/></clipPath>
 	<clipPath id="z30452c8"><use xlink:href="#z30452d8"/></clipPath>
 </defs>
-<path style="--d:1s;" pathLength="3333" clip-path="url(#z30452c1)" d="M267 250L335 262L732 208L805 220"/>
-<path style="--d:2s;" pathLength="3333" clip-path="url(#z30452c2)" d="M488 67L535 127L487 376"/>
-<path style="--d:3s;" pathLength="3333" clip-path="url(#z30452c3)" d="M334 373L379 432L374 824"/>
-<path style="--d:4s;" pathLength="3333" clip-path="url(#z30452c4)" d="M397 391L435 401L638 360L680 395L648 803"/>
-<path style="--d:5s;" pathLength="3333" clip-path="url(#z30452c5)" d="M412 521L586 489"/>
-<path style="--d:6s;" pathLength="3333" clip-path="url(#z30452c6)" d="M415 628L577 594"/>
-<path style="--d:7s;" pathLength="3333" clip-path="url(#z30452c7)" d="M414 729L587 704"/>
-<path style="--d:8s;" pathLength="3333" clip-path="url(#z30452c8)" d="M129 848L197 868L841 815L925 843"/>
+<path style="--d:1s;" pathLength="3333" clip-path="url(#z30452c1)" d="M266 248L332 262L701 211L806 217"/>
+<path style="--d:2s;" pathLength="3333" clip-path="url(#z30452c2)" d="M488 71L536 119L484 383"/>
+<path style="--d:3s;" pathLength="3333" clip-path="url(#z30452c3)" d="M334 374L378 422L382 834"/>
+<path style="--d:4s;" pathLength="3333" clip-path="url(#z30452c4)" d="M390 396L633 359L676 389L658 814"/>
+<path style="--d:5s;" pathLength="3333" clip-path="url(#z30452c5)" d="M411 519L583 491"/>
+<path style="--d:6s;" pathLength="3333" clip-path="url(#z30452c6)" d="M406 629L575 598"/>
+<path style="--d:7s;" pathLength="3333" clip-path="url(#z30452c7)" d="M404 730L588 697"/>
+<path style="--d:8s;" pathLength="3333" clip-path="url(#z30452c8)" d="M130 847L201 868L840 815L921 850"/>
 </svg>

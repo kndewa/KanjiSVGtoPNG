@@ -1,5 +1,5 @@
 <!--
-AnimCJK 2016-2019 Copyright Francois Mizessyn - https://github.com/parsimonhi/animCJK
+AnimCJK 2016-2023 Copyright FM&SH - https://github.com/parsimonhi/animCJK
 Derived from:
     MakeMeAHanzi project - https://github.com/skishore/makemeahanzi
     Arphic PL KaitiM GB font
@@ -42,9 +42,9 @@ svg.acjk path[id] {fill:#ccc;}
 	<clipPath id="z20045c4"><use xlink:href="#z20045d4"/></clipPath>
 	<clipPath id="z20045c5"><use xlink:href="#z20045d5"/></clipPath>
 </defs>
-<path style="--d:1s;" pathLength="3333" clip-path="url(#z20045c1)" d="M368 73L410 142L273 350L125 505"/>
-<path style="--d:2s;" pathLength="3333" clip-path="url(#z20045c2)" d="M352 290L838 214"/>
-<path style="--d:3s;" pathLength="3333" clip-path="url(#z20045c3)" d="M476 309L514 348L510 947"/>
-<path style="--d:4s;" pathLength="3333" clip-path="url(#z20045c4)" d="M543 479L771 449"/>
-<path style="--d:5s;" pathLength="3333" clip-path="url(#z20045c5)" d="M542 641L804 614"/>
+<path style="--d:1s;" pathLength="3333" clip-path="url(#z20045c1)" d="M369 75L410 126L403 153L266 358L126 506"/>
+<path style="--d:2s;" pathLength="3333" clip-path="url(#z20045c2)" d="M351 287L449 288L840 217"/>
+<path style="--d:3s;" pathLength="3333" clip-path="url(#z20045c3)" d="M473 306L514 347L511 950"/>
+<path style="--d:4s;" pathLength="3333" clip-path="url(#z20045c4)" d="M537 472L770 449"/>
+<path style="--d:5s;" pathLength="3333" clip-path="url(#z20045c5)" d="M535 631L804 614"/>
 </svg>

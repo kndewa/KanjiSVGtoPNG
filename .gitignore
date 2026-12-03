@@ -21,3 +21,6 @@ Thumbs.db
 
 # Site build output
 dist/
+
+# Old batch-conversion output (regenerate with conversion_grey.js)
+outputPNG_grey/

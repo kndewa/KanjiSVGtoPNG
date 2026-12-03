@@ -83,6 +83,7 @@ textarea:focus { outline: none; border-color: var(--text); }
 .sizes label:has(input:checked) { border-color: var(--text); background: var(--bg); }
 .sizes input { width: 20px; height: 20px; margin: 0; accent-color: var(--text); }
 .sizes span { color: var(--muted); font-size: 15px; }
+.sizes .legend-hint { font-weight: 400; font-size: 15px; margin-left: 6px; }
 
 button {
   font: inherit;
@@ -132,6 +133,12 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); border-co
 .card .preview { overflow-x: auto; min-width: 0; }
 .card .preview img { display: block; height: 64px; width: auto; max-width: none; border: 1px solid var(--line); }
 .card.failed .preview { color: var(--error-text); font-size: 16px; }
+.card .tools { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.card .weight { display: flex; align-items: center; gap: 6px; font-size: 15px; color: var(--muted); white-space: nowrap; }
+.card select { font: inherit; font-size: 16px; color: var(--text); background: #fff; border: 2px solid var(--line); border-radius: 8px; padding: 4px 6px; }
+.card select:disabled { opacity: .5; }
+.card.custom { border-color: var(--text); }
+.card.custom .weight { color: var(--text); font-weight: 700; }
 
 .help ol { margin: 0 0 12px; padding-left: 24px; }
 .help li { margin-bottom: 6px; }
@@ -144,5 +151,6 @@ footer a { color: inherit; }
   h1 { font-size: 25px; }
   .panel { padding: 18px 16px; }
   .card { grid-template-columns: auto 1fr; }
-  .card .download { grid-column: 1 / -1; }
+  .card .tools { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; }
+  .card .download { flex: 1; }
 }

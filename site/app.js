@@ -1,4 +1,4 @@
-import { parseStrokes, renderStrip, canvasToPngBlob } from './render.js';
+import { parseStrokes, renderStrip, canvasToPngBlob, WEIGHTS, weightOf } from './render.js';
 
 const $ = (id) => document.getElementById(id);
 const input = $('input');
@@ -9,19 +9,39 @@ const message = $('message');
 const resultsPanel = $('results-panel');
 const results = $('results');
 
-const SIZE_KEY = 'kanji-png-size';
 let available = null; // Set<number> 지원 글자 코드
-let current = [];     // { char, blob, url }
+let current = [];     // { char, strokes, level, blob, url, card, token }
 
-// 마지막으로 고른 크기 기억 (실패해도 무시)
-try {
-  const saved = localStorage.getItem(SIZE_KEY);
-  const radio = saved && document.querySelector(`input[name="size"][value="${saved}"]`);
-  if (radio) radio.checked = true;
-} catch {}
+// ── 크기·두께 선택 (마지막 선택 기억, 실패해도 무시) ─────────────────────
+function rememberRadio(name, key) {
+  try {
+    const saved = localStorage.getItem(key);
+    const radio = saved !== null && document.querySelector(`input[name="${name}"][value="${saved}"]`);
+    if (radio) radio.checked = true;
+  } catch {}
+  document.querySelectorAll(`input[name="${name}"]`).forEach((r) =>
+    r.addEventListener('change', () => { try { localStorage.setItem(key, r.value); } catch {} }));
+}
+rememberRadio('size', 'kanji-png-size');
+rememberRadio('weight', 'kanji-png-weight');
+
+const selectedSize = () => Number(document.querySelector('input[name="size"]:checked').value);
+const selectedLevel = () => Number(document.querySelector('input[name="weight"]:checked').value);
+
+// 이미 만든 결과가 있으면 크기·두께를 바꾸는 즉시 다시 그린다
 document.querySelectorAll('input[name="size"]').forEach((r) =>
-  r.addEventListener('change', () => { try { localStorage.setItem(SIZE_KEY, r.value); } catch {} }));
+  r.addEventListener('change', () => current.forEach(rerender)));
+document.querySelectorAll('input[name="weight"]').forEach((r) =>
+  r.addEventListener('change', () => {
+    const level = selectedLevel();
+    for (const e of current) {
+      e.level = level;
+      if (e.card.select) e.card.select.value = String(level);
+      rerender(e);
+    }
+  }));
 
+// ── 데이터 ─────────────────────────────────────────────────────────
 async function loadIndex() {
   if (!available) {
     const res = await fetch('data/chars.json');
@@ -29,6 +49,12 @@ async function loadIndex() {
     available = new Set(await res.json());
   }
   return available;
+}
+
+async function loadStrokes(char) {
+  const res = await fetch(`data/${char.codePointAt(0)}.svg`);
+  if (!res.ok) throw new Error('획순 데이터를 불러오지 못했어요.');
+  return parseStrokes(await res.text());
 }
 
 // 입력 문자열 → { chars: 지원 글자(중복 제거, 순서 유지), missing: 지원 안 되는 글자 }
@@ -45,6 +71,7 @@ function splitInput(text, index) {
   return { chars, missing };
 }
 
+// ── 화면 ───────────────────────────────────────────────────────────
 function showMessages(items) {
   message.replaceChildren(...items.map(([cls, text]) => {
     const p = document.createElement('p');
@@ -71,43 +98,80 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-function makeCard(char) {
+function makeCard(entry) {
   const li = document.createElement('li');
   li.className = 'card';
+
   const head = document.createElement('div');
   const c = document.createElement('div');
   c.className = 'char';
-  c.textContent = char;
+  c.textContent = entry.char;
   const meta = document.createElement('div');
   meta.className = 'meta';
   meta.textContent = '만드는 중…';
   head.append(c, meta);
+
   const preview = document.createElement('div');
   preview.className = 'preview';
+  const img = document.createElement('img');
+  img.alt = `${entry.char} 획순 이미지`;
+  img.hidden = true;
+  preview.append(img);
+
+  const tools = document.createElement('div');
+  tools.className = 'tools';
+  const label = document.createElement('label');
+  label.className = 'weight';
+  label.append('두께 ');
+  const select = document.createElement('select');
+  select.setAttribute('aria-label', `${entry.char} 선 두께`);
+  for (const w of WEIGHTS) {
+    const o = document.createElement('option');
+    o.value = String(w.level);
+    o.textContent = w.label;
+    select.append(o);
+  }
+  select.value = String(entry.level);
+  select.disabled = true;
+  select.addEventListener('change', () => {
+    entry.level = Number(select.value);
+    rerender(entry);
+  });
+  label.append(select);
+
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'download';
   btn.textContent = '내려받기';
   btn.disabled = true;
-  li.append(head, preview, btn);
+  btn.addEventListener('click', () => entry.blob && downloadBlob(entry.blob, `${entry.char}.png`));
+
+  tools.append(label, btn);
+  li.append(head, preview, tools);
   results.append(li);
-  return { li, meta, preview, btn };
+  return { li, meta, img, preview, select, btn };
 }
 
-async function renderChar(char, size) {
-  const code = char.codePointAt(0);
-  const res = await fetch(`data/${code}.svg`);
-  if (!res.ok) throw new Error('획순 데이터를 불러오지 못했어요.');
-  const strokes = parseStrokes(await res.text());
-  const canvas = renderStrip(strokes, size);
+// 현재 크기·이 글자의 두께로 그림을 (다시) 만든다. 도중에 설정이 또 바뀌면 이전 결과는 버림.
+async function rerender(entry) {
+  if (!entry.strokes) return;
+  const token = ++entry.token;
+  const canvas = renderStrip(entry.strokes, selectedSize(), weightOf(entry.level));
   const blob = await canvasToPngBlob(canvas);
-  return { strokes: strokes.length, blob };
+  if (token !== entry.token) return;
+  if (entry.url) URL.revokeObjectURL(entry.url);
+  entry.blob = blob;
+  entry.url = URL.createObjectURL(blob);
+  const { card } = entry;
+  card.img.src = entry.url;
+  card.img.hidden = false;
+  card.meta.textContent = `${entry.strokes.length}획`;
+  card.select.disabled = false;
+  card.btn.disabled = false;
+  card.li.classList.toggle('custom', entry.level !== selectedLevel());
 }
 
 async function make() {
-  const text = input.value;
-  const size = Number(document.querySelector('input[name="size"]:checked').value);
-
   makeBtn.disabled = true;
   try {
     let index;
@@ -118,7 +182,7 @@ async function make() {
       return;
     }
 
-    const { chars, missing } = splitInput(text, index);
+    const { chars, missing } = splitInput(input.value, index);
     const msgs = [];
     if (missing.length) {
       msgs.push(['warn', `다음 글자는 아직 지원하지 않아서 건너뛰었어요: ${missing.join(' ')}`]);
@@ -137,25 +201,18 @@ async function make() {
 
     let failed = 0;
     for (const char of chars) {
-      const card = makeCard(char);
-      const entry = { char, blob: null, url: null };
+      const entry = { char, strokes: null, level: selectedLevel(), blob: null, url: null, token: 0 };
+      entry.card = makeCard(entry);
       current.push(entry);
       try {
-        const { strokes, blob } = await renderChar(char, size);
-        entry.blob = blob;
-        entry.url = URL.createObjectURL(blob);
-        card.meta.textContent = `${strokes}획`;
-        const img = document.createElement('img');
-        img.src = entry.url;
-        img.alt = `${char} 획순 이미지`;
-        card.preview.append(img);
-        card.btn.disabled = false;
-        card.btn.addEventListener('click', () => downloadBlob(blob, `${char}.png`));
+        entry.strokes = await loadStrokes(char);
+        await rerender(entry);
       } catch (e) {
         failed++;
-        card.li.classList.add('failed');
-        card.meta.textContent = '실패';
-        card.preview.textContent = '이 글자는 그림을 만들지 못했어요.';
+        entry.strokes = null;
+        entry.card.li.classList.add('failed');
+        entry.card.meta.textContent = '실패';
+        entry.card.preview.textContent = '이 글자는 그림을 만들지 못했어요.';
         console.error(char, e);
       }
     }
@@ -171,6 +228,7 @@ async function make() {
   }
 }
 
+// ── 한꺼번에 내려받기 ───────────────────────────────────────────────
 async function downloadZip() {
   const done = current.filter((r) => r.blob);
   if (!done.length) return;

@@ -26,6 +26,14 @@
         <label><input type="radio" name="size" value="1024"> <b>크게</b> <span>1024px · 기존 원본 크기</span></label>
       </fieldset>
 
+      <fieldset class="sizes">
+        <legend>선 두께 <span class="legend-hint">회색 획과 검은 획에 똑같이 적용돼요</span></legend>
+        <label><input type="radio" name="weight" value="-1"> <b>가늘게</b></label>
+        <label><input type="radio" name="weight" value="0" checked> <b>기본</b></label>
+        <label><input type="radio" name="weight" value="1"> <b>조금 굵게</b></label>
+        <label><input type="radio" name="weight" value="2"> <b>굵게</b></label>
+      </fieldset>
+
       <button id="make" class="primary" type="button">이미지 만들기</button>
       <div id="message" class="message" role="status" aria-live="polite"></div>
     </section>
@@ -38,7 +46,8 @@
           <button id="zip" type="button">ZIP 하나로 받기</button>
         </div>
       </div>
-      <p class="hint">파일 이름은 <code>学.png</code>처럼 한자 그대로예요. <b>전체 따로 받기</b>를 처음 누르면 브라우저가 "여러 파일 다운로드"를 허용할지 물어볼 수 있어요. <b>허용</b>을 눌러 주세요.</p>
+      <p class="hint">글자마다 <b>두께</b>를 따로 바꿀 수 있어요. 바꾸면 그림이 바로 다시 만들어져요.<br>
+        파일 이름은 <code>学.png</code>처럼 한자 그대로예요. <b>전체 따로 받기</b>를 처음 누르면 브라우저가 "여러 파일 다운로드"를 허용할지 물어볼 수 있어요. <b>허용</b>을 눌러 주세요.</p>
       <ol id="results" class="results"></ol>
     </section>
 

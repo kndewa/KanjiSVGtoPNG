@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>한자 획순 이미지</title>
+  <meta name="description" content="한자를 입력하면 엑셀 셀에 넣을 획순 이미지(PNG)를 만들어 줍니다.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>한자 획순 이미지 만들기</h1>
+      <p class="lead">한자를 입력하면 획순이 차례대로 그려진 그림(PNG)을 만들어 드려요. 만든 그림은 엑셀 셀에 바로 넣을 수 있어요.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="step1">
+      <h2 id="step1"><span class="num">1</span> 한자 입력</h2>
+      <label for="input" class="hint">여러 글자를 한꺼번에 넣어도 돼요. 띄어쓰기, 쉼표, 줄바꿈은 자동으로 무시해요.</label>
+      <textarea id="input" rows="3" placeholder="예: 学校先生" autocomplete="off" spellcheck="false"></textarea>
+
+      <fieldset class="sizes">
+        <legend>그림 크기</legend>
+        <label><input type="radio" name="size" value="256" checked> <b>작게</b> <span>256px · 엑셀용 권장</span></label>
+        <label><input type="radio" name="size" value="512"> <b>보통</b> <span>512px</span></label>
+        <label><input type="radio" name="size" value="1024"> <b>크게</b> <span>1024px · 기존 원본 크기</span></label>
+      </fieldset>
+
+      <button id="make" class="primary" type="button">이미지 만들기</button>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="results-panel" class="panel" aria-labelledby="step2" hidden>
+      <div class="results-head">
+        <h2 id="step2"><span class="num">2</span> 내려받기</h2>
+        <button id="zip" class="primary" type="button">전체 한꺼번에 받기 (ZIP)</button>
+      </div>
+      <p class="hint">ZIP 안의 파일은 입력한 순서대로 <code>01_学.png</code>, <code>02_校.png</code> … 처럼 번호가 붙어 있어요.</p>
+      <ol id="results" class="results"></ol>
+    </section>
+
+    <section class="panel help" aria-labelledby="step3">
+      <h2 id="step3"><span class="num">3</span> 엑셀 셀에 넣는 방법</h2>
+      <ol>
+        <li>그림을 넣을 <b>셀을 클릭</b>해요.</li>
+        <li>위쪽 메뉴에서 <b>삽입</b> → <b>그림</b> → <b>셀에 배치</b> → <b>이 디바이스</b>를 눌러요.</li>
+        <li>내려받은 PNG 파일을 골라요. (보통 <b>다운로드</b> 폴더에 있어요.)</li>
+      </ol>
+      <p class="hint">ZIP으로 받았다면 먼저 파일을 마우스 오른쪽 버튼으로 눌러 <b>압축 풀기</b>를 해 주세요.<br>
+        그림은 셀 크기에 맞춰 줄어들어요. 획이 많은 글자일수록 띠가 길어서 작게 보이니, 필요하면 열 너비를 넓혀 주세요.</p>
+    </section>
+
+    <footer>
+      획순 데이터: <a href="https://github.com/parsimonhi/animCJK" target="_blank" rel="noopener">AnimCJK</a>
+      (MakeMeAHanzi, Arphic PL 글꼴 기반 · Arphic Public License)
+    </footer>
+  </main>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

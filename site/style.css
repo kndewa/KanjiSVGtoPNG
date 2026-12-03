@@ -1,0 +1,146 @@
+:root {
+  --bg: #f6f4ef;
+  --panel: #ffffff;
+  --text: #1f1d1a;
+  --muted: #6b665d;
+  --line: #e2ddd3;
+  --accent: #b3261e;
+  --accent-text: #ffffff;
+  --accent-hover: #8f1d17;
+  --warn-bg: #fff4e0;
+  --warn-text: #7a4b00;
+  --error-bg: #fde8e7;
+  --error-text: #8f1d17;
+  --ok-text: #1f6b3a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+}
+
+h1 { font-size: 30px; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 0 0 12px; display: flex; align-items: center; gap: 10px; }
+.lead { margin: 0 0 24px; color: var(--muted); }
+
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 18px;
+  flex: none;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.hint { display: block; color: var(--muted); font-size: 16px; margin: 0 0 10px; }
+code { font-size: 15px; background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+
+textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 36px;
+  line-height: 1.4;
+  padding: 12px 14px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  resize: vertical;
+  background: #fff;
+  color: var(--text);
+}
+textarea:focus { outline: none; border-color: var(--text); }
+
+.sizes { border: 0; padding: 0; margin: 18px 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.sizes legend { font-weight: 700; margin-bottom: 8px; padding: 0; }
+.sizes label {
+  display: flex; align-items: center; gap: 8px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.sizes label:has(input:checked) { border-color: var(--text); background: var(--bg); }
+.sizes input { width: 20px; height: 20px; margin: 0; accent-color: var(--text); }
+.sizes span { color: var(--muted); font-size: 15px; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+  border: 2px solid var(--text);
+  background: #fff;
+  color: var(--text);
+  padding: 8px 16px;
+}
+button:hover { background: var(--bg); }
+button:disabled { opacity: .5; cursor: default; }
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 700;
+  padding: 12px 24px;
+  font-size: 20px;
+}
+button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+.message:empty { display: none; }
+.message { margin-top: 16px; }
+.message p { margin: 0 0 8px; padding: 10px 14px; border-radius: 8px; }
+.message .warn { background: var(--warn-bg); color: var(--warn-text); }
+.message .error { background: var(--error-bg); color: var(--error-text); }
+.message .ok { color: var(--ok-text); padding-left: 0; }
+
+.results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.results-head h2 { margin: 0; }
+
+.results { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+.card {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.card .char { font-size: 40px; line-height: 1; min-width: 48px; text-align: center; }
+.card .meta { font-size: 15px; color: var(--muted); text-align: center; }
+.card .preview { overflow-x: auto; min-width: 0; }
+.card .preview img { display: block; height: 64px; width: auto; max-width: none; border: 1px solid var(--line); }
+.card.failed .preview { color: var(--error-text); font-size: 16px; }
+
+.help ol { margin: 0 0 12px; padding-left: 24px; }
+.help li { margin-bottom: 6px; }
+
+footer { color: var(--muted); font-size: 14px; text-align: center; margin-top: 24px; }
+footer a { color: inherit; }
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  h1 { font-size: 25px; }
+  .panel { padding: 18px 16px; }
+  .card { grid-template-columns: auto 1fr; }
+  .card .download { grid-column: 1 / -1; }
+}

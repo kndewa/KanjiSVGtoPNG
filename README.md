@@ -1,186 +1,65 @@
-# KanjiSVGtoPNG
+# 한자 획순 이미지 만들기
 
-This project provides a Node.js script that converts SVG files representing Kanji characters into PNG images. The script processes each SVG file, extracts the stroke paths, and generates a sequence of images showing the progressive drawing of each stroke. The output is a PNG file for each Kanji character, illustrating the stroke order.
+한자(와 히라가나·가타카나)를 입력하면 **획순이 차례대로 그려진 가로 띠 PNG**를 만들어 주는 웹 페이지입니다.
+엑셀 한자 교재의 셀에 넣기 위한 용도입니다.
 
-## Features
+- 칸 하나 = 획 하나. 연회색 전체 글자 위에 1번째 획부터 그 칸의 획까지 검정으로 칠해집니다.
+- 여러 글자를 한 번에 입력하면 글자별로 내려받거나, 입력 순서대로 번호가 붙은 ZIP(`01_学.png`, `02_校.png` …)으로 받을 수 있습니다.
+- 크기: 256px(엑셀용 권장) / 512px / 1024px(기존 원본과 동일).
+- 그림은 사용자 브라우저에서 만들어지므로 서버가 필요 없습니다. GitHub Pages로 무료 배포합니다.
 
-- **Batch Processing**: Process multiple SVG files in a specified directory.
-- **Progressive Stroke Rendering**: Generates images showing each stroke added sequentially.
-- **Customizable Output**: Specify input and output directories and control concurrency.
-- **Unicode Support**: Converts Unicode decimal values from filenames to Kanji characters.
+## 사용하는 분께
 
-## Prerequisites
+1. 사이트 주소를 열고 한자를 입력한 뒤 **이미지 만들기**를 누릅니다.
+2. **내려받기** 또는 **전체 한꺼번에 받기(ZIP)** 를 누릅니다.
+3. 엑셀에서 셀 선택 → **삽입 → 그림 → 셀에 배치 → 이 디바이스** → 받은 PNG 선택.
 
-- **Node.js**: Version 12 or higher is recommended.
-- **npm**: Comes bundled with Node.js.
+## 관리하는 분께
 
-## Installation
+### 구조
 
-1. **Clone the Repository**
+```
+site/            웹 페이지 (index.html, app.js, render.js, style.css, vendor/jszip)
+scripts/build.js site/ 와 SVG 데이터를 합쳐 dist/ 를 만듦
+svgsJa/          한자 SVG (AnimCJK, 파일 이름 = 유니코드 10진수)
+svgsKana/        가나 SVG
+svgsJaSpecial/   획이 조각으로 나뉜 변형본 (사이트에서는 사용하지 않음)
+conversion_grey.js  예전 일괄 변환 스크립트 (node-canvas 사용)
+```
 
-   ```bash
-   git clone https://github.com/yourusername/KanjiSVGtoPNG.git
-   cd KanjiSVGtoPNG
-   ```
+### 새 글자 추가
 
-2. **Install Dependencies**
+`svgsJa/` 에 `{유니코드 10진수}.svg` 파일을 넣고 `main` 브랜치에 push 하면 자동으로 사이트에 반영됩니다.
+(예: 痼 = U+75FC = 30204 → `30204.svg`. 10진수는 브라우저 콘솔에서 `'痼'.codePointAt(0)` 로 확인)
 
-   ```bash
-   npm install
-   ```
-
-   This will install the following packages:
-
-   - [`canvas`](https://www.npmjs.com/package/canvas)
-   - [`fast-xml-parser`](https://www.npmjs.com/package/fast-xml-parser)
-   - [`canvg`](https://www.npmjs.com/package/canvg)
-   - [`@xmldom/xmldom`](https://www.npmjs.com/package/@xmldom/xmldom)
-   - [`yargs`](https://www.npmjs.com/package/yargs)
-   - [`p-limit`](https://www.npmjs.com/package/p-limit)
-
-## Usage
-
-### Command-Line Interface
-
-Run the script using Node.js:
+### 미리 보기 (내 컴퓨터에서)
 
 ```bash
-node conversion.js
+npm run preview     # dist/ 를 만들고 http://localhost:3000 에서 열기
 ```
 
-### Options
+### 배포 설정 (처음 한 번)
 
-The script accepts the following command-line arguments:
+GitHub 저장소 **Settings → Pages → Build and deployment → Source** 를 **GitHub Actions** 로 바꿉니다.
+그 뒤로는 `main` 에 push 할 때마다 `.github/workflows/pages.yml` 이 사이트를 다시 배포합니다.
+주소는 `https://<사용자이름>.github.io/KanjiSVGtoPNG/` 입니다.
 
-- `--input` or `-i`: Path to the input directory containing SVG files.
-- `--output` or `-o`: Path to the output directory where PNG files will be saved.
-- `--concurrency` or `-c`: Number of files to process concurrently.
+### 렌더링 규칙
 
-### Default Values
+`render.js` 는 기존 `conversion_grey.js` 와 같은 결과를 냅니다 (1024px 기준 기존 PNG와 픽셀 비교로 확인, 차이는 경계선 안티에일리어싱뿐).
+달라진 점:
 
-- **Input Directory**: `C:/Users/kndew/Documents/Kanji Book/animCJK/testSVG`
-- **Output Directory**: `C:/Users/kndew/Documents/Kanji Book/animCJK/outputPNG`
-- **Concurrency**: `5`
+- 가나처럼 한 획이 `d3a`, `d3b` 조각으로 나뉜 경우 한 획으로 묶습니다. 예전 스크립트는 조각을 빠뜨렸습니다.
+- 예전에 변환에 실패하던 `38859.svg`(韋)도 정상적으로 만들어집니다.
 
-### Examples
-
-#### Example 1: Using Default Settings
+### 예전 일괄 변환 스크립트
 
 ```bash
-node conversion.js
+npm install
+node conversion_grey.js --input <SVG 폴더> --output <PNG 폴더> --concurrency 5
 ```
 
-#### Example 2: Specifying Input and Output Directories
+## 출처
 
-```bash
-node conversion.js --input "path/to/your/svg/files" --output "path/to/save/png/files"
-```
-
-#### Example 3: Adjusting Concurrency
-
-```bash
-node conversion.js --concurrency 10
-```
-
-## Script Overview
-
-The script performs the following steps:
-
-1. **Reads SVG Files**: Scans the input directory for SVG files.
-2. **Parses SVG Content**: Uses `fast-xml-parser` to parse the SVG files and extract stroke paths.
-3. **Generates PNG Images**: Renders the strokes sequentially onto a canvas using `canvg` and `canvas`.
-4. **Handles Unicode Filenames**: Converts filenames from Unicode decimal values to Kanji characters.
-5. **Saves Output**: Writes the final PNG images to the output directory.
-
-## Directory Structure
-
-```
-KanjiSVGtoPNG/
-├── conversion.js      # Main script
-├── package.json       # npm package file
-├── package-lock.json  # npm lock file
-├── README.md          # This README file
-├── input/             # Default input directory (optional)
-└── output/            # Default output directory (optional)
-```
-
-## Dependencies Installation Notes
-
-### Installing `canvas` on Windows
-
-The `canvas` package requires some additional setup on Windows:
-
-1. **Install Windows Build Tools**
-
-   ```bash
-   npm install --global windows-build-tools
-   ```
-
-2. **Install `canvas`**
-
-   ```bash
-   npm install canvas
-   ```
-
-### Troubleshooting `canvg` Dependencies
-
-If you encounter errors related to `canvg`, ensure that all dependencies are installed correctly:
-
-```bash
-npm install canvg @xmldom/xmldom
-```
-
-## Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. **Fork the Repository**
-2. **Create a New Branch**
-
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-
-3. **Commit Your Changes**
-
-   ```bash
-   git commit -am "Add new feature"
-   ```
-
-4. **Push to the Branch**
-
-   ```bash
-   git push origin feature/your-feature-name
-   ```
-
-5. **Open a Pull Request**
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
-## Acknowledgments
-
-- **[AnimCJK Project](https://github.com/parsimonhi/animCJK)**: The SVG files and inspiration for this project come from the AnimCJK project.
-- **[Node.js](https://nodejs.org/)**: JavaScript runtime environment.
-- **[canvas](https://github.com/Automattic/node-canvas)**: Canvas implementation for Node.js.
-- **[canvg](https://github.com/canvg/canvg)**: SVG rendering on Canvas.
-- **[fast-xml-parser](https://github.com/NaturalIntelligence/fast-xml-parser)**: Fast XML parsing.
-- **[@xmldom/xmldom](https://github.com/xmldom/xmldom)**: XML DOM parser for Node.js.
-
-## Contact
-
-For any questions or suggestions, please open an issue or contact the repository owner.
-
-## Example Output
-
-The script generates PNG images where each Kanji character is displayed with its strokes added sequentially, demonstrating the correct stroke order.
-
-## Version History
-
-- **v1.0.0**: Initial release with SVG to PNG conversion and stroke rendering.
-
-## Known Issues
-
-- **Conversion Failure for 38859.svg**: The SVG file `38859.svg` does not convert successfully due to an inherent error within the file. Attempts to process this file result in an error. 
-
+획순 데이터: [AnimCJK](https://github.com/parsimonhi/animCJK) (MakeMeAHanzi, Arphic PL KaitiM GB / UKai 글꼴 기반, Arphic Public License).
+ZIP 생성: [JSZip](https://stuk.github.io/jszip/) (MIT).

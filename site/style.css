@@ -114,6 +114,8 @@ button.primary:hover:not(:disabled) { background: var(--accent-hover); border-co
 
 .results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .results-head h2 { margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions button:not(.primary) { padding: 12px 20px; font-size: 18px; }
 
 .results { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
 .card {

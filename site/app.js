@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const input = $('input');
 const makeBtn = $('make');
 const zipBtn = $('zip');
+const allBtn = $('all');
 const message = $('message');
 const resultsPanel = $('results-panel');
 const results = $('results');
@@ -132,6 +133,7 @@ async function make() {
     clearResults();
     resultsPanel.hidden = false;
     zipBtn.disabled = true;
+    allBtn.disabled = true;
 
     let failed = 0;
     for (const char of chars) {
@@ -160,6 +162,7 @@ async function make() {
 
     const ok = current.filter((r) => r.blob).length;
     zipBtn.disabled = ok === 0;
+    allBtn.disabled = ok === 0;
     msgs.push(['ok', `${ok}개 완성했어요.` + (failed ? ` (${failed}개 실패)` : '')]);
     showMessages(msgs);
     resultsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -176,8 +179,7 @@ async function downloadZip() {
   zipBtn.textContent = '압축하는 중…';
   try {
     const zip = new JSZip();
-    const width = Math.max(2, String(done.length).length);
-    done.forEach((r, i) => zip.file(`${String(i + 1).padStart(width, '0')}_${r.char}.png`, r.blob));
+    done.forEach((r) => zip.file(`${r.char}.png`, r.blob));
     // PNG는 이미 압축되어 있으므로 다시 압축하지 않음 (빠름)
     const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
     const first = done[0].char;
@@ -188,7 +190,26 @@ async function downloadZip() {
   }
 }
 
+// 압축 없이 PNG를 하나씩 모두 내려받기 (브라우저가 한꺼번에 막지 않도록 조금씩 간격을 둠)
+async function downloadAll() {
+  const done = current.filter((r) => r.blob);
+  if (!done.length) return;
+  allBtn.disabled = true;
+  const original = allBtn.textContent;
+  try {
+    for (let i = 0; i < done.length; i++) {
+      allBtn.textContent = `받는 중… (${i + 1}/${done.length})`;
+      downloadBlob(done[i].blob, `${done[i].char}.png`);
+      await new Promise((r) => setTimeout(r, 400));
+    }
+  } finally {
+    allBtn.textContent = original;
+    allBtn.disabled = false;
+  }
+}
+
 makeBtn.addEventListener('click', make);
+allBtn.addEventListener('click', downloadAll);
 zipBtn.addEventListener('click', downloadZip);
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) make();

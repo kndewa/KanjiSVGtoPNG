@@ -33,9 +33,12 @@
     <section id="results-panel" class="panel" aria-labelledby="step2" hidden>
       <div class="results-head">
         <h2 id="step2"><span class="num">2</span> 내려받기</h2>
-        <button id="zip" class="primary" type="button">전체 한꺼번에 받기 (ZIP)</button>
+        <div class="actions">
+          <button id="all" class="primary" type="button">전체 따로 받기</button>
+          <button id="zip" type="button">ZIP 하나로 받기</button>
+        </div>
       </div>
-      <p class="hint">ZIP 안의 파일은 입력한 순서대로 <code>01_学.png</code>, <code>02_校.png</code> … 처럼 번호가 붙어 있어요.</p>
+      <p class="hint">파일 이름은 <code>学.png</code>처럼 한자 그대로예요. <b>전체 따로 받기</b>를 처음 누르면 브라우저가 "여러 파일 다운로드"를 허용할지 물어볼 수 있어요. <b>허용</b>을 눌러 주세요.</p>
       <ol id="results" class="results"></ol>
     </section>
 

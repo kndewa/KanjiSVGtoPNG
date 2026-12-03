@@ -1,0 +1,50 @@
+<!--
+AnimCJK 2016-2026 Copyright FM-SH, https://github.com/parsimonhi/animCJK
+Derived from:
+    MakeMeAHanzi project - https://github.com/skishore/makemeahanzi
+    Arphic PL KaitiM GB font
+    Arphic PL KaitiM Big5 font
+You can redistribute and/or modify this file under the terms of the Arphic Public License
+as published by Arphic Technology Co., Ltd.
+You should have received a copy of this license along with this file.
+If not, see https://ftp.gnu.org/non-gnu/chinese-fonts-truetype/LICENSE.
+-->
+<svg id="z21497" class="acjk" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<style>
+<![CDATA[
+@keyframes zk {
+	to {
+		stroke-dashoffset:0;
+	}
+}
+svg.acjk path[clip-path] {
+	--t:0.8s;
+	animation:zk var(--t) linear forwards var(--d);
+	stroke-dasharray:3337;
+	stroke-dashoffset:3339;
+	stroke-width:128;
+	stroke-linecap:round;
+	fill:none;
+	stroke:#000;
+}
+svg.acjk path[id] {fill:#ccc;}
+]]>
+</style>
+<path id="z21497d1" d="M145 326C145 326 58 284 83 335C106 381 120 445 130 522C132 544 139 564 152 580C163 594 171 596 175 587C179 574 182 556 179 535C176 512 176 512 174 500C163 427 153 380 151 356C149 346 154 330 145 326Z"/>
+<path id="z21497d2" d="M316 467C326 404 341 363 360 342C375 323 373 309 357 301C343 294 326 284 308 273C296 265 275 274 244 291C220 303 186 313 145 326C135 329 142 360 151 356C158 354 182 346 248 328C287 316 288 337 280 380C274 408 269 439 262 473C259 491 312 485 316 467Z"/>
+<path id="z21497d3" d="M179 535C209 525 262 513 338 503C369 498 348 479 316 467C299 461 279 466 262 473C229 483 200 492 174 500C163 504 168 539 179 535Z"/>
+<path id="z21497d4" d="M633 608C699 514 730 428 758 347C768 316 781 290 804 270C817 257 818 245 806 237C789 225 770 218 750 212C733 206 699 215 643 234C577 255 507 268 434 274C393 276 409 295 431 309C451 321 484 319 530 305C624 273 677 261 688 263C696 264 703 270 701 284C683 390 645 491 596 567C586 581 576 595 566 608C488 700 400 757 301 812C257 835 266 844 309 830C443 784 533 728 599 654C611 639 621 623 633 608Z"/>
+<path id="z21497d5" d="M599 654C684 772 737 837 758 844C796 856 863 854 959 848C993 845 998 830 981 824C862 782 783 746 746 715C730 701 692 673 633 608C608 581 608 581 596 567C557 524 515 477 475 421C464 406 454 395 438 394C400 391 393 403 408 413C478 459 517 540 566 608C588 639 588 639 599 654Z"/>
+<defs>
+	<clipPath id="z21497c1"><use href="#z21497d1"/></clipPath>
+	<clipPath id="z21497c2"><use href="#z21497d2"/></clipPath>
+	<clipPath id="z21497c3"><use href="#z21497d3"/></clipPath>
+	<clipPath id="z21497c4"><use href="#z21497d4"/></clipPath>
+	<clipPath id="z21497c5"><use href="#z21497d5"/></clipPath>
+</defs>
+<path style="--d:1s;" pathLength="3333" clip-path="url(#z21497c1)" d="M85 318L122 347L165 587"/>
+<path style="--d:2s;" pathLength="3333" clip-path="url(#z21497c2)" d="M143 341L264 302L316 316L326 337L276 481"/>
+<path style="--d:3s;" pathLength="3333" clip-path="url(#z21497c3)" d="M172 523L291 487L349 492"/>
+<path style="--d:4s;" pathLength="3333" clip-path="url(#z21497c4)" d="M416 285L486 292L710 239L761 264L665 499L577 637L434 755L278 830"/>
+<path style="--d:5s;" pathLength="3333" clip-path="url(#z21497c5)" d="M404 402L459 430L759 784L985 836"/>
+</svg>

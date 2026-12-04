@@ -1,5 +1,5 @@
-// 풀이 추천 탭 — 탭 전환, 부수·짝 무리 표시, Claude 호출, 결과와 자동 검사
-import { analyze, gather, splitParts } from './groups.js';
+// 풀이 추천 탭 — 탭 전환, Claude 호출, 결과와 자동 검사 (원고 데이터는 쓰지 않음)
+import { decompose } from './decompose.js';
 import { systemText, userText, chatPrompt, SCHEMA } from './prompt.js';
 import { check, manuscriptText } from './checks.js';
 
@@ -69,8 +69,8 @@ function loadData() {
       if (!r.ok) throw new Error(`${f}: ${r.status}`);
       return type === 'json' ? r.json() : r.text();
     });
-    dataPromise = Promise.all([get('acjk.json', 'json'), get('components.json', 'json'), get('RULES.md', 'text')])
-      .then(([acjk, comp, rules]) => ({ acjk, components: comp.components, heads: comp.headword_parts, rules }))
+    dataPromise = Promise.all([get('acjk.json', 'json'), get('RULES.md', 'text')])
+      .then(([acjk, rules]) => ({ acjk, rules }))
       .catch((e) => { dataPromise = null; throw e; });
   }
   return dataPromise;
@@ -91,7 +91,6 @@ function say(box, kind, text) {
   box.replaceChildren();
   if (text) box.append(el('p', { class: kind, text }));
 }
-const short = (arr, max = 12) => (arr.length > max ? `${arr.slice(0, max).join('')} 외 ${arr.length - max}자` : arr.join(''));
 
 async function copyText(text) {
   try {
@@ -111,13 +110,11 @@ async function copyText(text) {
   }
 }
 
-// ── 1단계: 한자를 넣으면 바로 부수 · 짝 무리를 채운다 ─────────────────────
+// ── 한자를 넣으면 바로 준비 ───────────────────────────────────────────
 const kanjiInput = $('s-kanji');
-const hunumInput = $('s-hunum');
-const partsInput = $('s-parts');
 const status = $('s-status');
 
-let state = null; // { data, info, parts, gathered }
+let state = null; // { kanji, data, auto }
 let loadedFor = '';
 
 async function prepare() {
@@ -125,7 +122,6 @@ async function prepare() {
   if (ch === loadedFor) return state;
   loadedFor = ch;
   state = null;
-  $('s-info').hidden = true;
   $('s-result-panel').hidden = true;
   say(status, '', '');
   if (!ch) return null;
@@ -139,52 +135,17 @@ async function prepare() {
     return null;
   }
   if (loadedFor !== ch) return state; // 기다리는 사이 다른 글자로 바뀜
-  const info = analyze(ch, data);
-  state = { data, info, parts: info.defaultParts, gathered: null };
-  partsInput.value = info.defaultParts.join(' ');
-  $('s-inbook').hidden = !info.inBook;
-  $('s-info').hidden = false;
-  if (!info.defaultParts.length) say(status, 'warn', `${ch}의 부수를 찾지 못했어요. 부수 칸에 직접 넣어 주세요.`);
-  updateParts();
+  state = { kanji: ch, data, auto: decompose(ch, data.acjk) };
   return state;
-}
-
-function updateParts() {
-  if (!state) return;
-  state.parts = splitParts(partsInput.value);
-  state.gathered = gather(state.info, state.parts, state.data);
-  renderGroups();
-}
-
-// 같은 무리(짝)가 있으면 그 무리에서 써 온 부수 이름만 짧게 보여 준다
-function renderGroups() {
-  const box = $('s-groups');
-  box.replaceChildren();
-  for (const g of state.gathered.groups) {
-    const named = g.partNames.filter((p) => p.names.length);
-    box.append(el('div', { class: 'group' },
-      el('p', {}, el('b', { text: '같은 무리 ' }), el('span', { class: 'cjk', text: g.head }),
-        ` (${short(g.members)})에서 써 온 이름 — 추천도 이 이름을 이어 써요`),
-      named.length
-        ? el('p', { class: 'group-names' }, ...named.flatMap((p, i) => [
-          i ? ' · ' : '',
-          el('span', { class: 'cjk part', text: p.char }), ` ${p.names.map((n) => n.name).join(' / ')}`]))
-        : null));
-  }
 }
 
 kanjiInput.addEventListener('input', (e) => { if (!e.isComposing) prepare(); });
 kanjiInput.addEventListener('compositionend', () => prepare());
-partsInput.addEventListener('input', updateParts);
+kanjiInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) $('s-run').click(); });
 
-// ── 2단계: 질문 만들기 · Claude 호출 ─────────────────────────────────────
+// ── 질문 만들기 · Claude 호출 ───────────────────────────────────────────
 function prompts() {
-  const hunum = hunumInput.value.trim();
-  return {
-    system: systemText(state.data.rules),
-    user: userText(state.info, state.parts, state.gathered, hunum),
-    hunum,
-  };
+  return { system: systemText(state.data.rules), user: userText(state.kanji, state.auto) };
 }
 
 async function ready() {
@@ -270,7 +231,7 @@ async function callClaude(apiKey, model, p) {
 }
 
 function explain(e) {
-  if (e.message === 'REFUSAL') return '모델이 이 요청에 답하지 않았어요. 부수나 훈음을 바꿔 다시 해 보세요.';
+  if (e.message === 'REFUSAL') return '모델이 이 요청에 답하지 않았어요. 다시 눌러 보세요.';
   if (e.message === 'MAX_TOKENS') return '답이 너무 길어져 중간에 끊겼어요. 다시 눌러 보세요.';
   if (e instanceof SyntaxError) return '모델의 답을 JSON으로 읽지 못했어요. 다시 눌러 보세요.';
   switch (e?.status) {
@@ -299,15 +260,10 @@ const warnList = (items, cls = 'warn') =>
   (items.length ? el('ul', { class: `warnings ${cls}` }, ...items.map((w) => el('li', { text: w }))) : null);
 
 function showResult(result, apiMsg) {
-  const { kanji } = state.info;
+  const { kanji } = state;
   const r = $('s-result');
   r.replaceChildren();
-  const checks = check(result, {
-    kanji,
-    hunum: hunumInput.value.trim(),
-    groups: state.gathered.groups,
-    components: state.data.components,
-  });
+  const checks = check(result, kanji);
 
   r.append(el('div', { class: 'head-entry' },
     el('span', { class: 'head-char cjk', text: kanji }),
@@ -318,8 +274,6 @@ function showResult(result, apiMsg) {
   if (general) r.append(general);
 
   (result.stories || []).forEach((s, i) => {
-    const comps = el('ul', { class: 'comps' },
-      ...(s.components || []).map((c) => el('li', {}, el('span', { class: 'cjk part', text: c.char }), ` ${c.name}`)));
     const copyBtn = el('button', { type: 'button', text: '이 안으로 원고 복사' });
     copyBtn.addEventListener('click', async () => {
       const ok = await copyText(manuscriptText(kanji, result, i));
@@ -330,7 +284,6 @@ function showResult(result, apiMsg) {
       el('h3', { text: i === 0 ? `안 ${i + 1} (추천)` : `안 ${i + 1}` }),
       storyText(s.text || ''),
       el('p', { class: 'basis', text: `근거: ${s.basis || '-'}` }),
-      comps,
       warnList(checks.stories[i]),
       copyBtn));
   });

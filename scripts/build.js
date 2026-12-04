@@ -44,8 +44,7 @@ for (const line of fs.readFileSync(path.join(root, 'animcjk', 'dictionaryJa.txt'
   if (e.character && e.acjk) acjk[e.character] = e.acjk;
 }
 fs.writeFileSync(path.join(dataDir, 'acjk.json'), JSON.stringify(acjk));
-// 부품 뜻 사전과 풀이 규칙 (원고 원본은 저장소에 없음)
-fs.copyFileSync(path.join(root, 'handoff', 'components.json'), path.join(dataDir, 'components.json'));
+// 풀이 규칙 (원고 데이터는 쓰지 않는다)
 fs.copyFileSync(path.join(root, 'handoff', 'RULES.md'), path.join(dataDir, 'RULES.md'));
 
 console.log(`dist/ 생성 완료: ${list.length}자, 분해 ${Object.keys(acjk).length}자`);

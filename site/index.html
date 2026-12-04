@@ -70,30 +70,14 @@
     </div>
 
     <div id="view-suggest" role="tabpanel" aria-labelledby="tab-suggest" hidden>
-      <p class="lead">한자 한 글자를 넣고 <b>추천 받기</b>를 누르면, 책 형식의 풀이와 단어를 추천해 드려요.</p>
+      <p class="lead">한자 한 글자를 넣고 <b>추천 받기</b>를 누르면, 풀이와 단어를 추천해 드려요.</p>
 
       <section class="panel" aria-labelledby="s-step1">
         <h2 id="s-step1"><span class="num">1</span> 한자 넣기</h2>
-        <div class="s-row">
-          <label class="s-field">
-            <span>한자 한 글자</span>
-            <input id="s-kanji" class="s-kanji cjk" type="text" maxlength="4" placeholder="校" autocomplete="off" spellcheck="false">
-          </label>
-          <label class="s-field s-grow">
-            <span>훈음 <small>(몰라도 돼요)</small></span>
-            <input id="s-hunum" type="text" placeholder="학교 교" autocomplete="off">
-          </label>
-        </div>
-
-        <div id="s-info" hidden>
-          <p id="s-inbook" class="badge" hidden>이 글자는 이미 책에 있어요</p>
-          <label class="s-field">
-            <span>부수 <small>(틀렸으면 고쳐 주세요)</small></span>
-            <input id="s-parts" class="s-parts cjk" type="text" autocomplete="off" spellcheck="false">
-          </label>
-          <div id="s-groups"></div>
-        </div>
-
+        <label class="s-field">
+          <span>한자 한 글자</span>
+          <input id="s-kanji" class="s-kanji cjk" type="text" maxlength="4" placeholder="校" autocomplete="off" spellcheck="false">
+        </label>
         <button id="s-run" class="primary big" type="button">추천 받기</button>
         <div id="s-status" class="message" role="status" aria-live="polite"></div>
       </section>

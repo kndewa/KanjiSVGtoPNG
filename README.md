@@ -21,23 +21,17 @@
 
 ## 풀이 추천 탭
 
-1. 한자 한 글자(와, 알면 훈음)를 넣으면 **부수** 칸이 바로 채워집니다. 책에 이미 있는 글자면 "이미 책에 있어요"와 원고 구성 칸의 부수가, 아니면 AnimCJK 자동 분해가 들어갑니다. 틀렸으면 고치면 됩니다.
-2. 부수 중 책의 표제자(예: 校의 交, 鳩의 九)가 있으면 **같은 무리**로 잡고, 그 무리에서 써 온 부수 이름을 한 줄로 보여 줍니다(예: 亠 삿갓 두 · 父 어른 부). 이 단계는 AI 없이 계산합니다.
-3. **추천 받기**: 설정(처음 한 번)에 넣은 Anthropic API 키로 브라우저에서 바로 Claude를 부릅니다. 키가 없으면 맨 아래 **API 키 없이 쓰기**에서 질문을 복사해 Claude 채팅에 붙여 넣고, 채팅의 답을 그대로 붙여 넣으면 같은 화면으로 볼 수 있습니다.
-4. 결과에는 자동 검사 경고(RULES.md 기준: [ ] 짝, 표제자에 [ ], 음 유지, 같은 무리 이름 등)가 붙고, 단어에는 항상 "사전 확인 필요"가 붙습니다. **이 안으로 원고 복사** 버튼으로 붙여 넣기 쉬운 텍스트를 복사합니다.
+1. 한자 한 글자를 넣고 **추천 받기**(또는 Enter)를 누릅니다.
+2. 설정(처음 한 번)에 넣은 Anthropic API 키로 브라우저에서 바로 Claude를 부릅니다. 키가 없으면 맨 아래 **API 키 없이 쓰기**에서 질문을 복사해 Claude 채팅에 붙여 넣고, 채팅의 답을 그대로 붙여 넣으면 같은 화면으로 볼 수 있습니다.
+3. 결과: 훈음 · 音/訓, 풀이 안 2~3개(근거 한 줄씩), 사용례 단어 4개. 형식 검사 경고(표제자에 [ ], [ ] 안의 한글, 훈이 문장에 있는지, 단어 `漢{かな}` 형식)가 붙고, 단어에는 항상 "사전 확인 필요"가 붙습니다. **이 안으로 원고 복사** 버튼으로 붙여 넣기 쉬운 텍스트를 복사합니다.
 
-화면은 컴퓨터에 익숙하지 않은 분도 쓸 수 있게 단순하게 두었습니다. 원고의 부수별 뜻 목록(`components.json`)은 화면에 표로 보여 주지 않고, Claude에게 보내는 질문 안에만 넣습니다.
-
+- 화면은 컴퓨터에 익숙하지 않은 분도 쓸 수 있게 한자 입력칸 하나와 버튼 하나만 둡니다.
+- **한자책 원고(책 데이터)는 참조하지 않습니다.** 훈음, 부수 나누기, 구성 칸 부수 이름은 선생님이 직접 정합니다. 그래서 원고가 바뀌어도 이 사이트는 고칠 필요가 없습니다.
+- Claude에게는 `handoff/RULES.md`(풀이 규칙)와 AnimCJK 자동 분해(참고용)만 보냅니다.
 - API 키는 그 브라우저의 localStorage에만 저장됩니다. 코드·저장소·이 사이트 서버에는 남지 않습니다. **키 지우기** 버튼으로 지울 수 있습니다. 요금은 그 키의 계정으로 청구됩니다.
 - 모델: 기본 Claude Sonnet 5.5, 설정에서 Opus 5.5 또는 직접 입력으로 바꿀 수 있습니다.
 - 매번 같은 부분(역할 + `RULES.md` + 출력 형식)은 시스템 프롬프트로 보내고 **프롬프트 캐싱**을 겁니다. 5분 안에 다시 부르면 그 부분은 캐시에서 읽어 싸고 빠릅니다(결과 아래 "캐시 읽기" 토큰 수로 확인).
 - 출력은 JSON 스키마로 고정합니다(`site/suggest/prompt.js`의 `SCHEMA`).
-
-### 원고 자료 갱신
-
-`handoff/components.json`(부수 뜻 사전)과 `handoff/RULES.md`(풀이 규칙)가 사이트로 복사됩니다.
-원고가 바뀌면 자기 PC에서 `handoff/build_components.py`로 `components.json`만 다시 만들어 올립니다.
-**원고 원본(`entries.json`, `kanjibook_clean.md`, 엑셀)은 저장소에 넣지 않습니다.**
 
 ## 관리하는 분께
 
@@ -45,11 +39,11 @@
 
 ```
 site/            웹 페이지 (index.html, app.js, render.js, style.css, vendor/jszip)
-site/suggest/    풀이 추천 탭 (decompose: acjk 분해, groups: 같은 무리, prompt, checks: 자동 검사, suggest: 화면)
+site/suggest/    풀이 추천 탭 (decompose: acjk 분해, prompt, checks: 형식 검사, suggest: 화면)
 site/vendor/anthropic-sdk.js  Anthropic TypeScript SDK 1.11.0 브라우저용 묶음
 animcjk/         AnimCJK dictionaryJa.txt(부수 분해)와 라이선스 전문
-handoff/         풀이 규칙(RULES.md), 부수 뜻 사전(components.json), 작업 문서
-scripts/build.js site/ 와 SVG·분해·사전 데이터를 합쳐 dist/ 를 만듦
+handoff/         풀이 규칙(RULES.md, 사이트에서 사용), 작업 문서
+scripts/build.js site/ 와 SVG·분해 데이터·RULES.md 를 합쳐 dist/ 를 만듦
 svgsJa/          한자 SVG (AnimCJK, 파일 이름 = 유니코드 10진수)
 svgsKana/        가나 SVG
 svgsJaSpecial/   획이 조각으로 나뉜 변형본 (사이트에서는 사용하지 않음)

@@ -1,7 +1,7 @@
 // 풀이 추천 탭 — Claude 호출, 결과와 자동 검사 (원고 데이터는 쓰지 않음)
 import { decompose } from './decompose.js';
 import { systemText, userText, chatPrompt, SCHEMA } from './prompt.js';
-import { check, manuscriptText } from './checks.js';
+import { check, manuscriptText, storyLength } from './checks.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -279,7 +279,7 @@ function showResult(result, apiMsg) {
     r.append(el('article', { class: `story${i === 0 ? ' first' : ''}` },
       el('h3', { text: i === 0 ? `안 ${i + 1} (추천)` : `안 ${i + 1}` }),
       storyText(s.text || ''),
-      el('p', { class: 'basis', text: `근거: ${s.basis || '-'}` }),
+      el('p', { class: 'basis', text: `근거: ${s.basis || '-'} · ${storyLength(s.text || '')}자` }),
       warnList(checks.stories[i]),
       copyBtn));
   });

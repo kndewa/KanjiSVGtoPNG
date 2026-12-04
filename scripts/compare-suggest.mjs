@@ -13,9 +13,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'compare-out');
 
 // site/ 의 브라우저용 모듈을 그대로 불러 쓴다 (package.json 이 commonjs 라 data: URL 로)
-const load = (rel) => import(`data:text/javascript;base64,${fs.readFileSync(path.join(root, rel)).toString('base64')}`);
-const { systemText, userText, SCHEMA } = await load('site/suggest/prompt.js');
-const { check } = await load('site/suggest/checks.js');
+const dataUrl = (src) => `data:text/javascript;base64,${Buffer.from(src).toString('base64')}`;
+const load = (rel, deps = {}) => {
+  let src = fs.readFileSync(path.join(root, rel), 'utf8');
+  for (const [spec, url] of Object.entries(deps)) src = src.split(`'${spec}'`).join(`'${url}'`);
+  return import(dataUrl(src));
+};
+const promptUrl = dataUrl(fs.readFileSync(path.join(root, 'site/suggest/prompt.js'), 'utf8'));
+const { systemText, userText, SCHEMA } = await import(promptUrl);
+const { check } = await load('site/suggest/checks.js', { './prompt.js': promptUrl });
 const { decompose } = await load('site/suggest/decompose.js');
 const { default: Anthropic } = await load('site/vendor/anthropic-sdk.js');
 

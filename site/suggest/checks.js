@@ -1,4 +1,5 @@
 // 자동 검사 — 경고만 하고 막지 않는다. 원고(책 데이터) 없이 RULES.md의 형식 규칙만 본다.
+import { STORY_MAX } from './prompt.js';
 
 const HAN = /^[\p{Script=Han}⺀-⿟㇀-㇯\u{20000}-\u{3FFFF}]+$/u;
 const WORD = /^(?:[\p{Script=Han}々〆ヶ]+\{[ぁ-ゖー]+\}|[ぁ-ゖァ-ヺー])+$/u;
@@ -14,6 +15,11 @@ function dropFinal(s) {
   const last = s.codePointAt(s.length - 1) - 0xac00;
   if (last < 0 || last > 11171 || last % 28 === 0) return s;
   return s.slice(0, -1) + String.fromCodePoint(0xac00 + last - (last % 28));
+}
+
+/** 풀이 글자 수 (공백·[ ]·주석 모두 포함, 𠆢 같은 확장 한자도 한 글자로) */
+export function storyLength(text) {
+  return Array.from(text).length;
 }
 
 export function bracketed(text) {
@@ -44,6 +50,8 @@ function checkStory(s, result, kanji) {
   const warn = [];
   const text = s.text || '';
   const inText = bracketed(text);
+  const len = storyLength(text);
+  if (len > STORY_MAX) warn.push(`풀이가 ${len}자로, 제한(${STORY_MAX}자)을 넘습니다.`);
   if (!inText.length) warn.push('[ ]로 표시한 부수가 없습니다.');
   for (const x of inText) {
     if (x === kanji) warn.push(`표제자 ${x}에 [ ]를 달았습니다.`);

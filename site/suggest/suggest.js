@@ -1,26 +1,9 @@
-// 풀이 추천 탭 — 탭 전환, Claude 호출, 결과와 자동 검사 (원고 데이터는 쓰지 않음)
+// 풀이 추천 탭 — Claude 호출, 결과와 자동 검사 (원고 데이터는 쓰지 않음)
 import { decompose } from './decompose.js';
 import { systemText, userText, chatPrompt, SCHEMA } from './prompt.js';
 import { check, manuscriptText } from './checks.js';
 
 const $ = (id) => document.getElementById(id);
-
-// ── 탭 ─────────────────────────────────────────────────────────────
-const TABS = {
-  strokes: { tab: $('tab-strokes'), view: $('view-strokes'), h1: '한자 획순 이미지 만들기', title: '한자 획순 이미지' },
-  suggest: { tab: $('tab-suggest'), view: $('view-suggest'), h1: '한자 풀이 추천', title: '한자 풀이 추천' },
-};
-function showTab() {
-  const name = location.hash === '#suggest' ? 'suggest' : 'strokes';
-  for (const [k, t] of Object.entries(TABS)) {
-    t.view.hidden = k !== name;
-    t.tab.setAttribute('aria-selected', String(k === name));
-    t.tab.classList.toggle('active', k === name);
-  }
-  document.querySelector('h1').textContent = TABS[name].h1;
-  document.title = TABS[name].title;
-  if (name === 'suggest') loadData().catch(() => {});
-}
 
 // ── 설정 (localStorage, 실패해도 무시) ──────────────────────────────────
 const store = {
@@ -308,6 +291,7 @@ function showResult(result, apiMsg) {
   $('s-result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// 모든 준비가 끝난 뒤 탭을 맞춘다 (#suggest 로 바로 열어도 동작하게)
-window.addEventListener('hashchange', showTab);
-showTab();
+// 풀이 추천 탭을 열면 자료를 미리 불러 둔다 (탭 전환 자체는 tabs.js)
+const preload = () => { if (location.hash === '#suggest') loadData().catch(() => {}); };
+window.addEventListener('hashchange', preload);
+preload();

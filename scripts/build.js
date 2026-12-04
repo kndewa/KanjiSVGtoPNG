@@ -47,4 +47,26 @@ fs.writeFileSync(path.join(dataDir, 'acjk.json'), JSON.stringify(acjk));
 // 풀이 규칙 (원고 데이터는 쓰지 않는다)
 fs.copyFileSync(path.join(root, 'handoff', 'RULES.md'), path.join(dataDir, 'RULES.md'));
 
-console.log(`dist/ 생성 완료: ${list.length}자, 분해 ${Object.keys(acjk).length}자`);
+// ── 캐시 무효화 ────────────────────────────────────────────────────
+// GitHub Pages는 파일을 10분 동안 브라우저에 캐시한다. 배포 직후 새 index.html과 옛 스크립트가
+// 섞이면 화면이 멈출 수 있으므로, 스크립트·스타일 주소 뒤에 배포마다 바뀌는 ?v= 를 붙인다.
+let version;
+try {
+  version = require('child_process').execSync('git rev-parse --short HEAD', { cwd: root }).toString().trim();
+} catch {
+  version = Date.now().toString(36);
+}
+const stamp = (file, re) => {
+  const abs = path.join(dist, file);
+  fs.writeFileSync(abs, fs.readFileSync(abs, 'utf8').replace(re, (m, pre, url, post) => `${pre}${url}?v=${version}${post}`));
+};
+// index.html: <script src="…js"> 와 <link href="style.css">
+stamp('index.html', /((?:src|href)=")([^":]+\.(?:js|css))(")/g);
+// 우리 모듈 안의 import './x.js' · import('../x.js')
+const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((d) =>
+  d.isDirectory() ? (d.name === 'vendor' || d.name === 'data' ? [] : walk(path.join(dir, d.name))) : [path.join(dir, d.name)]);
+for (const f of walk(dist).filter((f) => f.endsWith('.js'))) {
+  stamp(path.relative(dist, f), /((?:from\s*|import\(\s*)['"])(\.{1,2}\/[^'"]+\.js)(['"])/g);
+}
+
+console.log(`dist/ 생성 완료: ${list.length}자, 분해 ${Object.keys(acjk).length}자, 버전 ${version}`);

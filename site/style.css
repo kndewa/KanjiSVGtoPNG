@@ -213,3 +213,14 @@ button.link:hover { background: none; color: var(--text); }
   .card .download { flex: 1; }
   .tab { padding: 8px 12px; }
 }
+
+/* 추천 진행 표시 */
+.progress { padding: 4px 0; }
+.progress-line { display: flex; align-items: center; gap: 10px; font-size: 17px; }
+.progress-line .pct { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.spinner { width: 20px; height: 20px; flex: none; border-radius: 50%;
+  border: 3px solid var(--line); border-top-color: var(--accent, #b3261e); animation: spin .9s linear infinite; }
+.meter { height: 12px; margin-top: 8px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.meter .bar { height: 100%; width: 0; border-radius: 6px; background: var(--accent, #b3261e); transition: width .25s linear; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } .meter .bar { transition: none; } }

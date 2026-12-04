@@ -224,9 +224,9 @@ async function ask(messages, box, waitText) {
 
   const { kanji } = state;
   runBtn.disabled = againBtn.disabled = true;
-  say(box, 'ok', waitText);
+  const progress = showProgress(box, waitText);
   try {
-    const msgOut = await callClaude(key, model, state.data.rules, messages);
+    const msgOut = await callClaude(key, model, state.data.rules, messages, progress.event);
     const text = msgOut.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
     const result = JSON.parse(text);
     if (state?.kanji !== kanji) return false; // 기다리는 사이 다른 글자로 바뀜
@@ -238,11 +238,52 @@ async function ask(messages, box, waitText) {
     say(box, 'error', explain(e));
     return false;
   } finally {
+    progress.stop();
     runBtn.disabled = againBtn.disabled = false;
   }
 }
 
-async function callClaude(apiKey, model, rules, messages) {
+// ── 진행 표시 ─────────────────────────────────────────────────────
+// 실제 진행률은 알 수 없으므로 단계(보내는 중 → 생각 중 → 답 쓰는 중)와 쓴 답의 길이로 어림한다.
+const ANSWER_CHARS = 1200; // 보통 답(JSON) 길이 어림값
+function showProgress(box, waitText) {
+  const bar = el('div', { class: 'bar' });
+  const label = el('span', { class: 'label', text: waitText });
+  const pct = el('span', { class: 'pct', text: '0%' });
+  const meter = el('div', { class: 'meter', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0' }, bar);
+  box.replaceChildren(el('div', { class: 'progress' },
+    el('div', { class: 'progress-line' }, el('span', { class: 'spinner', 'aria-hidden': 'true' }), label, pct), meter));
+
+  const t0 = Date.now();
+  let stage = 'send', stageAt = t0, chars = 0, shown = 0;
+  const STAGE = { send: '질문을 보내는 중', think: 'Claude가 생각하는 중', write: '답을 쓰는 중' };
+  const tick = () => {
+    const now = Date.now();
+    const sec = (now - stageAt) / 1000;
+    const target = stage === 'send' ? Math.min(8, 2 + sec * 2)
+      : stage === 'think' ? 8 + 52 * (1 - Math.exp(-sec / 25))
+      : 60 + 39 * Math.min(1, chars / ANSWER_CHARS);
+    shown = Math.max(shown, Math.min(99, target)); // 뒤로 가지 않게
+    const n = Math.floor(shown);
+    bar.style.width = `${shown}%`;
+    meter.setAttribute('aria-valuenow', String(n));
+    label.textContent = `${STAGE[stage]}… (${Math.round((now - t0) / 1000)}초)`;
+    pct.textContent = `${n}%`;
+  };
+  const timer = setInterval(tick, 250);
+  tick();
+  const setStage = (s) => { if (s !== stage) { stage = s; stageAt = Date.now(); tick(); } };
+  return {
+    event(ev) {
+      if (ev.type === 'message_start') setStage('think');
+      else if (ev.type === 'content_block_start') setStage(ev.content_block?.type === 'text' ? 'write' : 'think');
+      else if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') { chars += ev.delta.text.length; setStage('write'); }
+    },
+    stop() { clearInterval(timer); },
+  };
+}
+
+async function callClaude(apiKey, model, rules, messages, onEvent = () => {}) {
   const { default: Anthropic } = await import('../vendor/anthropic-sdk.js');
   // 브라우저에서 바로 부름: SDK가 anthropic-dangerous-direct-browser-access 헤더를 붙인다
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 2 });
@@ -255,12 +296,18 @@ async function callClaude(apiKey, model, rules, messages) {
     system: [{ type: 'text', text: systemText(rules, storyMax()), cache_control: { type: 'ephemeral' } }],
     messages,
   };
+  // 스트리밍으로 받아 진행 단계를 화면에 보여 준다
+  const run = (b) => {
+    const stream = client.beta.messages.stream(b);
+    stream.on('streamEvent', (ev) => onEvent(ev));
+    return stream.finalMessage();
+  };
   let res;
   try {
     // 모델이 혼잡하면 서버가 다른 모델로 대신 답하게 함
-    res = await client.beta.messages.create({ ...body, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
+    res = await run({ ...body, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' });
   } catch (e) {
-    if (e?.status === 400 && /fallback/i.test(e.message || '')) res = await client.beta.messages.create(body);
+    if (e?.status === 400 && /fallback/i.test(e.message || '')) res = await run(body);
     else throw e;
   }
   if (res.stop_reason === 'refusal') throw new Error('REFUSAL');

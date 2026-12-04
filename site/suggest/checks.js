@@ -39,7 +39,6 @@ export function check(result, kanji, max = STORY_MAX) {
   const words = (result.words || []).map((w) => {
     const out = [];
     if (!WORD.test((w.word || '').trim())) out.push('형식이 漢{かな}와 다릅니다.');
-    out.push('사전 확인 필요 (읽기·뜻은 AI가 틀릴 수 있음)');
     return out;
   });
   if ((result.words || []).length !== 4) general.push(`단어가 ${(result.words || []).length}개입니다 (원고는 4개).`);

@@ -22,8 +22,9 @@
 
 ## 풀이 추천 탭 현재 설계
 - 입력: 한자 한 글자뿐 → 추천 받기(Enter). 키가 저장돼 있으면 설정·'API 키 없이 쓰기'를 숨기고 맨 아래 '관리자 설정' 링크만.
-- 호출: 브라우저에서 바로 `client.beta.messages.create` — 모델 기본 `claude-sonnet-5-5`(설정에서 Opus 5.5/직접 입력), `thinking: adaptive`, `effort: medium`(사용자 결정: 유지), JSON 스키마 출력, 시스템(역할+RULES.md+출력 형식)에 `cache_control`, server-side fallback 베타.
+- 호출: 브라우저에서 바로 `client.beta.messages.stream`(스트리밍 → 단계별 진행 막대: 보내는 중 0–8%, 생각 중 8–60% 시간 따라, 답 쓰는 중 60–99% 답 길이/1200자, 어림값) — 모델 기본 `claude-sonnet-5-5`(설정에서 Opus 5.5/직접 입력), `thinking: adaptive`, `effort: medium`(사용자 결정: 유지), JSON 스키마 출력, 시스템(역할+RULES.md+출력 형식)에 `cache_control`, server-side fallback 베타.
 - 다시 추천: 결과 밑 의견 칸(선택) + [다시 추천 받기] → 같은 한자의 앞 대화(질문·앞 추천 JSON) 뒤에 `feedbackText`를 붙여 보냄. 다른 한자를 넣거나 위 [추천 받기]를 누르면 새로 시작. 채팅 붙여 넣기 결과엔 안 보임.
+- 단어에 '사전 확인 필요' 경고는 붙이지 않는다 (사용자 결정: 선생님이 직접 확인).
 - 출력: hunum, on, kun, stories[{text, basis}], words[4], notes. 구성 칸(부수 이름)은 내지 않는다.
 - 풀이 글자 수 제한: 첫 화면 한자 칸 아래 입력칸에서 바꿈(기본 65, 공백·[ ]·(※ 주석) 모두 셈). 참고: 원고에서 가장 긴 풀이는 No.0533 嶺 65자.
 

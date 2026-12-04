@@ -1,6 +1,6 @@
 // 풀이 추천 탭 — Claude 호출, 결과와 자동 검사 (원고 데이터는 쓰지 않음)
 import { decompose } from './decompose.js';
-import { systemText, userText, chatPrompt, SCHEMA, STORY_MAX } from './prompt.js';
+import { systemText, userText, feedbackText, chatPrompt, SCHEMA, STORY_MAX } from './prompt.js';
 import { check, storyLength } from './checks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -125,6 +125,8 @@ const kanjiInput = $('s-kanji');
 const status = $('s-status');
 
 let state = null; // { kanji, data, auto }
+// 같은 한자로 주고받은 대화 (다시 추천 받을 때 앞의 추천과 선생님 의견을 함께 보냄)
+let history = [];
 let loadedFor = '';
 
 async function prepare() {
@@ -132,6 +134,8 @@ async function prepare() {
   if (ch === loadedFor) return state;
   loadedFor = ch;
   state = null;
+  history = [];
+  $('s-feedback').value = '';
   $('s-result-panel').hidden = true;
   say(status, '', '');
   if (!ch) return null;
@@ -181,6 +185,7 @@ $('s-paste-show').addEventListener('click', async () => {
   const a = raw.indexOf('{');
   const b = raw.lastIndexOf('}');
   try {
+    history = [];
     showResult(JSON.parse(raw.slice(a, b + 1)), null);
     say(status, '', '');
   } catch {
@@ -189,33 +194,55 @@ $('s-paste-show').addEventListener('click', async () => {
 });
 
 const runBtn = $('s-run');
+const againBtn = $('s-again-run');
+const againStatus = $('s-again-status');
+
+// 첫 추천: 대화를 새로 시작
 runBtn.addEventListener('click', async () => {
   if (!(await ready())) return;
+  await ask([{ role: 'user', content: prompts().user }], status, '추천을 만드는 중이에요… 30초~1분쯤 걸려요.');
+});
+
+// 다시 추천: 앞의 대화 + 선생님 의견
+againBtn.addEventListener('click', async () => {
+  if (!(await ready()) || !history.length) return;
+  const fb = $('s-feedback').value.trim();
+  const ok = await ask([...history, { role: 'user', content: feedbackText(fb, storyMax()) }], againStatus,
+    '새 추천을 만드는 중이에요… 30초~1분쯤 걸려요.');
+  if (ok) $('s-feedback').value = '';
+});
+
+async function ask(messages, box, waitText) {
   const key = store.get(KEY);
   if (!key) {
     $('s-settings').open = true;
-    say(status, 'warn', '아래 설정에서 API 키를 먼저 저장해 주세요. 키가 없으면 맨 아래 "API 키 없이 쓰기"를 쓰세요.');
-    return;
+    say(box, 'warn', '아래 설정에서 API 키를 먼저 저장해 주세요. 키가 없으면 맨 아래 "API 키 없이 쓰기"를 쓰세요.');
+    return false;
   }
   const model = currentModel();
-  if (!model) { $('s-settings').open = true; say(status, 'warn', '설정에서 모델 ID를 넣어 주세요.'); return; }
+  if (!model) { $('s-settings').open = true; say(box, 'warn', '설정에서 모델 ID를 넣어 주세요.'); return false; }
 
-  runBtn.disabled = true;
-  say(status, 'ok', '추천을 만드는 중이에요… 30초~1분쯤 걸려요.');
+  const { kanji } = state;
+  runBtn.disabled = againBtn.disabled = true;
+  say(box, 'ok', waitText);
   try {
-    const p = prompts();
-    const msgOut = await callClaude(key, model, p);
+    const msgOut = await callClaude(key, model, state.data.rules, messages);
     const text = msgOut.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
-    showResult(JSON.parse(text), msgOut);
-    say(status, '', '');
+    const result = JSON.parse(text);
+    if (state?.kanji !== kanji) return false; // 기다리는 사이 다른 글자로 바뀜
+    history = [...messages, { role: 'assistant', content: text }];
+    say(box, '', '');
+    showResult(result, msgOut);
+    return true;
   } catch (e) {
-    say(status, 'error', explain(e));
+    say(box, 'error', explain(e));
+    return false;
   } finally {
-    runBtn.disabled = false;
+    runBtn.disabled = againBtn.disabled = false;
   }
-});
+}
 
-async function callClaude(apiKey, model, p) {
+async function callClaude(apiKey, model, rules, messages) {
   const { default: Anthropic } = await import('../vendor/anthropic-sdk.js');
   // 브라우저에서 바로 부름: SDK가 anthropic-dangerous-direct-browser-access 헤더를 붙인다
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: true, maxRetries: 2 });
@@ -225,8 +252,8 @@ async function callClaude(apiKey, model, p) {
     thinking: { type: 'adaptive' },
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
     // 역할 + RULES.md + 출력 형식은 글자와 상관없이 같으므로 캐시 (5분 안에 다시 부르면 싸고 빠름)
-    system: [{ type: 'text', text: p.system, cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: p.user }],
+    system: [{ type: 'text', text: systemText(rules, storyMax()), cache_control: { type: 'ephemeral' } }],
+    messages,
   };
   let res;
   try {
@@ -315,6 +342,9 @@ function showResult(result, apiMsg) {
     r.append(el('p', { class: 'usage', text:
       `모델 ${apiMsg.model} · 입력 ${u.input_tokens ?? '-'} + 캐시 읽기 ${u.cache_read_input_tokens ?? 0} + 캐시 저장 ${u.cache_creation_input_tokens ?? 0} 토큰 · 출력 ${u.output_tokens ?? '-'} 토큰` }));
   }
+  // 다시 추천은 API 키로 받은 결과에만 (채팅을 쓸 때는 채팅에 바로 말하면 됨)
+  $('s-again').hidden = !apiMsg;
+  say(againStatus, '', '');
   $('s-result-panel').hidden = false;
   $('s-result-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }

@@ -90,6 +90,14 @@
       <section id="s-result-panel" class="panel" aria-labelledby="s-step2" hidden>
         <h2 id="s-step2"><span class="num">2</span> 추천 결과</h2>
         <div id="s-result"></div>
+        <div id="s-again" class="s-again" hidden>
+          <label class="s-field">
+            <span>마음에 안 드시면, 바라는 점을 적고 다시 추천 받기 <small>(안 써도 돼요)</small></span>
+            <textarea id="s-feedback" rows="3" placeholder="예: 더 짧게 / 木을 '나무' 말고 다른 말로 / 이야기처럼 써 줘"></textarea>
+          </label>
+          <button id="s-again-run" class="primary" type="button">다시 추천 받기</button>
+          <div id="s-again-status" class="message" role="status" aria-live="polite"></div>
+        </div>
       </section>
 
       <details id="s-settings" class="panel settings">

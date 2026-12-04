@@ -63,6 +63,14 @@ export function userText(kanji, auto, max = STORY_MAX) {
   return L.join('\n');
 }
 
+/** 앞의 추천이 마음에 안 들 때 이어서 보내는 말 (선생님 의견은 비어 있을 수 있음) */
+export function feedbackText(feedback, max = STORY_MAX) {
+  const L = ['앞의 추천이 마음에 들지 않아요. 앞에 낸 풀이와 겹치지 않는 새 풀이를 다시 추천해 주세요.'];
+  if (feedback) L.push('', '## 선생님 의견 (가장 먼저 따를 것)', feedback);
+  L.push('', `- 풀이는 띄어쓰기·[ ]·주석까지 모두 세어 ${max}자 이내.`, '- 사용례 단어 4개도 다시. 출력 형식대로 JSON만.');
+  return L.join('\n');
+}
+
 export const SCHEMA = {
   type: 'object',
   properties: {

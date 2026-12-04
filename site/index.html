@@ -78,6 +78,11 @@
           <span>한자 한 글자</span>
           <input id="s-kanji" class="s-kanji cjk" type="text" maxlength="4" placeholder="校" autocomplete="off" spellcheck="false">
         </label>
+        <label class="s-field">
+          <span>풀이 글자 수 제한 <small>(띄어쓰기·[ ]·주석까지 모두 셈)</small></span>
+          <span class="s-max-row"><input id="s-max" class="s-max" type="number" min="10" max="500" step="1" inputmode="numeric"> 자 이내</span>
+          <small class="hint">참고: 원고에서 가장 긴 풀이는 No.0533 嶺, 65자예요. 바꾼 숫자는 다음에도 그대로 남아요.</small>
+        </label>
         <button id="s-run" class="primary big" type="button">추천 받기</button>
         <div id="s-status" class="message" role="status" aria-live="polite"></div>
       </section>
@@ -110,11 +115,6 @@
         <label id="s-model-custom-wrap" class="s-field" hidden>
           <span>모델 ID</span>
           <input id="s-model-custom" type="text" placeholder="claude-…" autocomplete="off" spellcheck="false">
-        </label>
-        <label class="s-field">
-          <span>풀이 글자 수 제한 <small>(띄어쓰기·[ ]·주석까지 모두 셈)</small></span>
-          <input id="s-max" class="s-max" type="number" min="10" max="500" step="1" inputmode="numeric">
-          <small class="hint">참고: 원고에서 가장 긴 풀이는 No.0533 嶺, 65자예요.</small>
         </label>
       </details>
 

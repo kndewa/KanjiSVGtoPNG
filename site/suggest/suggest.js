@@ -55,7 +55,7 @@ const syncModel = () => { $('s-model-custom-wrap').hidden = modelSel.value !== '
 modelSel.addEventListener('change', () => { store.set(MODEL, modelSel.value); syncModel(); });
 modelCustom.addEventListener('change', () => store.set(MODEL_CUSTOM, modelCustom.value.trim()));
 syncModel();
-// 풀이 글자 수 제한 (설정에서 바꿈, 비우면 기본값)
+// 풀이 글자 수 제한 (첫 화면 입력칸에서 바꿈, 비우면 기본값)
 const MAX_KEY = 'kanji-suggest-story-max';
 const maxInput = $('s-max');
 const storyMax = () => {

@@ -169,6 +169,7 @@ h3 { font-size: 19px; margin: 20px 0 8px; }
 }
 .s-field input:focus, .s-field select:focus { outline: none; border-color: var(--text); }
 .s-max { width: 120px; }
+.s-field > .s-max-row { display: flex; align-items: center; gap: 8px; font-weight: 400; }
 .s-kanji { width: 96px; font-size: 40px !important; line-height: 1.2; text-align: center; padding: 4px 8px !important; }
 .hint.inline { display: inline; margin: 0; align-self: center; }
 .muted { color: var(--muted); }

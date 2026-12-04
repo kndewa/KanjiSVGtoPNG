@@ -34,4 +34,18 @@ for (const dir of SOURCES) {
 
 const list = [...codes].sort((a, b) => a - b);
 fs.writeFileSync(path.join(dataDir, 'chars.json'), JSON.stringify(list));
-console.log(`dist/ 생성 완료: ${list.length}자`);
+
+// ── 풀이 추천 탭용 데이터 ──────────────────────────────────────────
+// AnimCJK dictionaryJa.txt(한 줄에 JSON 하나)에서 글자 → acjk 분해만 뽑는다
+const acjk = {};
+for (const line of fs.readFileSync(path.join(root, 'animcjk', 'dictionaryJa.txt'), 'utf8').split('\n')) {
+  if (!line.trim()) continue;
+  const e = JSON.parse(line);
+  if (e.character && e.acjk) acjk[e.character] = e.acjk;
+}
+fs.writeFileSync(path.join(dataDir, 'acjk.json'), JSON.stringify(acjk));
+// 부품 뜻 사전과 풀이 규칙 (원고 원본은 저장소에 없음)
+fs.copyFileSync(path.join(root, 'handoff', 'components.json'), path.join(dataDir, 'components.json'));
+fs.copyFileSync(path.join(root, 'handoff', 'RULES.md'), path.join(dataDir, 'RULES.md'));
+
+console.log(`dist/ 생성 완료: ${list.length}자, 분해 ${Object.keys(acjk).length}자`);

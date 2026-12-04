@@ -4,15 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>한자 획순 이미지</title>
-  <meta name="description" content="한자를 입력하면 엑셀 셀에 넣을 획순 이미지(PNG)를 만들어 줍니다.">
+  <meta name="description" content="한자를 입력하면 엑셀 셀에 넣을 획순 이미지(PNG)를 만들고, 한자책 풀이를 추천해 줍니다.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
     <header>
       <h1>한자 획순 이미지 만들기</h1>
-      <p class="lead">한자를 입력하면 획순이 차례대로 그려진 그림(PNG)을 만들어 드려요. 만든 그림은 엑셀 셀에 바로 넣을 수 있어요.</p>
+      <nav class="tabs" role="tablist" aria-label="기능 고르기">
+        <a id="tab-strokes" class="tab" role="tab" href="#strokes" aria-controls="view-strokes" aria-selected="true">획순 이미지</a>
+        <a id="tab-suggest" class="tab" role="tab" href="#suggest" aria-controls="view-suggest" aria-selected="false">풀이 추천</a>
+      </nav>
     </header>
+
+    <div id="view-strokes" role="tabpanel" aria-labelledby="tab-strokes">
+      <p class="lead">한자를 입력하면 획순이 차례대로 그려진 그림(PNG)을 만들어 드려요. 만든 그림은 엑셀 셀에 바로 넣을 수 있어요.</p>
 
     <section class="panel" aria-labelledby="step1">
       <h2 id="step1"><span class="num">1</span> 한자 입력</h2>
@@ -61,14 +67,102 @@
       <p class="hint">ZIP으로 받았다면 먼저 파일을 마우스 오른쪽 버튼으로 눌러 <b>압축 풀기</b>를 해 주세요.<br>
         그림은 셀 크기에 맞춰 줄어들어요. 획이 많은 글자일수록 띠가 길어서 작게 보이니, 필요하면 열 너비를 넓혀 주세요.</p>
     </section>
+    </div>
+
+    <div id="view-suggest" role="tabpanel" aria-labelledby="tab-suggest" hidden>
+      <p class="lead">한자 한 글자를 넣으면 美親日本語 한자책 형식의 <b>구성 칸 · 풀이 후보 · 사용례 단어</b>를 Claude가 추천해요. 같은 부품이 들어간 책 속 글자(짝 무리)의 뜻을 이어 쓰도록 미리 찾아서 함께 보내요.</p>
+
+      <section class="panel" aria-labelledby="s-step1">
+        <h2 id="s-step1"><span class="num">1</span> 글자 입력</h2>
+        <div class="s-row">
+          <label class="s-field">
+            <span>한자 1글자</span>
+            <input id="s-kanji" class="s-kanji cjk" type="text" maxlength="4" placeholder="校" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="s-field s-grow">
+            <span>훈음 <small>(선택)</small></span>
+            <input id="s-hunum" type="text" placeholder="학교 교" autocomplete="off">
+          </label>
+          <button id="s-analyze" class="primary" type="button">부품 찾기</button>
+        </div>
+        <div id="s-message" class="message" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="s-parts-panel" class="panel" aria-labelledby="s-step2" hidden>
+        <h2 id="s-step2"><span class="num">2</span> 부품과 짝 무리 <span id="s-inbook" class="badge" hidden>이미 책에 있음</span></h2>
+        <p id="s-auto" class="hint"></p>
+        <label class="s-field">
+          <span>부품 <small>(직접 고칠 수 있어요. 원고는 일본어 글꼴 모양 기준이라 자동 분해와 다를 수 있어요. 예: 久 = 𠂉 人)</small></span>
+          <input id="s-parts" class="s-parts cjk" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <div id="s-groups"></div>
+        <h3>참고할 부품 뜻</h3>
+        <div class="table-wrap">
+          <table class="refs">
+            <thead><tr><th>부품</th><th>쓰인 뜻</th><th>그 뜻을 쓴 한자</th></tr></thead>
+            <tbody id="s-refs"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="s-ask-panel" class="panel" aria-labelledby="s-step3" hidden>
+        <h2 id="s-step3"><span class="num">3</span> 추천 받기</h2>
+        <div class="actions">
+          <button id="s-run" class="primary" type="button">추천 받기</button>
+          <button id="s-copy" type="button">프롬프트만 복사</button>
+        </div>
+        <p class="hint">API 키가 없으면 <b>프롬프트만 복사</b>해서 Claude 채팅에 붙여 넣으세요. 채팅이 준 JSON을 아래 칸에 붙여 넣으면 같은 화면으로 볼 수 있어요.</p>
+        <div id="s-status" class="message" role="status" aria-live="polite"></div>
+        <details class="s-paste">
+          <summary>채팅 결과(JSON) 붙여 넣기</summary>
+          <textarea id="s-paste" rows="5" spellcheck="false" placeholder='{"hunum": "...", "stories": [...], ...}'></textarea>
+          <button id="s-paste-show" type="button">결과 보기</button>
+        </details>
+      </section>
+
+      <section id="s-result-panel" class="panel" aria-labelledby="s-step4" hidden>
+        <h2 id="s-step4"><span class="num">4</span> 추천 결과</h2>
+        <div id="s-result"></div>
+      </section>
+
+      <details id="s-settings" class="panel settings">
+        <summary>설정 (API 키 · 모델)</summary>
+        <p class="hint">Anthropic API 키는 <b>이 브라우저에만</b> 저장되고, 요청은 브라우저에서 Anthropic으로 바로 가요. 이 사이트나 저장소에는 남지 않아요. 요금은 그 키의 계정으로 청구돼요. 공용 컴퓨터에서는 쓰고 나서 <b>키 지우기</b>를 눌러 주세요.</p>
+        <label class="s-field">
+          <span>API 키</span>
+          <input id="s-key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="actions">
+          <button id="s-key-save" type="button">키 저장</button>
+          <button id="s-key-clear" type="button">키 지우기</button>
+          <span id="s-key-state" class="hint inline"></span>
+        </div>
+        <label class="s-field">
+          <span>모델</span>
+          <select id="s-model">
+            <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (기본, 빠르고 저렴)</option>
+            <option value="claude-opus-5-5">Claude Opus 5.5 (더 꼼꼼, 비쌈)</option>
+            <option value="custom">직접 입력</option>
+          </select>
+        </label>
+        <label id="s-model-custom-wrap" class="s-field" hidden>
+          <span>모델 ID</span>
+          <input id="s-model-custom" type="text" placeholder="claude-…" autocomplete="off" spellcheck="false">
+        </label>
+      </details>
+    </div>
 
     <footer>
       획순 데이터: <a href="https://github.com/parsimonhi/animCJK" target="_blank" rel="noopener">AnimCJK</a>
       (MakeMeAHanzi, Arphic PL 글꼴 기반 · Arphic Public License)
+      <br>부품 분해: AnimCJK <code>dictionaryJa.txt</code> (Unihan 기반 · GNU LGPL 3.0 이상) ·
+      API 호출: Anthropic TypeScript SDK (Apache-2.0) ·
+      <a href="https://github.com/kndewa/KanjiSVGtoPNG/tree/main/animcjk" target="_blank" rel="noopener">라이선스 전문</a>
     </footer>
   </main>
 
   <script src="vendor/jszip.min.js"></script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="suggest/suggest.js"></script>
 </body>
 </html>

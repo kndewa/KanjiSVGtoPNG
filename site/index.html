@@ -89,7 +89,7 @@
 
       <details id="s-settings" class="panel settings">
         <summary>설정 (처음 한 번만)</summary>
-        <p class="hint">Anthropic API 키는 <b>이 컴퓨터의 브라우저에만</b> 저장돼요. 요금은 그 키의 계정으로 나가요.</p>
+        <p class="hint">Anthropic API 키는 <b>이 컴퓨터의 브라우저에만</b> 저장돼요. 요금은 그 키의 계정으로 나가요. 키를 저장하면 다음부터 이 설정 칸은 숨겨지고, 맨 아래 <b>관리자 설정</b>으로 다시 열 수 있어요.</p>
         <label class="s-field">
           <span>API 키</span>
           <input id="s-key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
@@ -120,6 +120,8 @@
         <textarea id="s-paste" class="s-paste-box" rows="4" spellcheck="false" placeholder="채팅의 답을 여기에 붙여 넣기"></textarea>
         <button id="s-paste-show" type="button">결과 보기</button>
       </details>
+
+      <p class="admin-link"><button id="s-admin" class="link" type="button" hidden>관리자 설정</button></p>
     </div>
 
     <footer>

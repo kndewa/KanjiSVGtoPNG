@@ -195,6 +195,9 @@ button.big { display: block; margin-top: 16px; padding: 16px 40px; font-size: 22
 .warnings.small { background: none; padding: 0 0 0 20px; margin: 2px 0 8px; }
 .words { padding-left: 20px; }
 .word { font-size: 20px; }
+.admin-link { text-align: right; margin: 0; }
+button.link { border: 0; background: none; padding: 4px; color: var(--muted); font-size: 14px; text-decoration: underline; }
+button.link:hover { background: none; color: var(--text); }
 .usage { font-size: 14px; color: var(--muted); margin-top: 16px; }
 
 @media (max-width: 560px) {

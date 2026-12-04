@@ -20,16 +20,29 @@ const keyState = $('s-key-state');
 const modelSel = $('s-model');
 const modelCustom = $('s-model-custom');
 
+// 키가 저장돼 있으면 설정과 'API 키 없이 쓰기'를 숨긴다 → 선생님 화면엔 한자 칸과 버튼만.
+// 관리자(키를 넣어 준 사람)는 맨 아래 '관리자 설정' 링크로 다시 열 수 있다.
+let adminOpen = false;
 function refreshKeyState() {
   const has = !!store.get(KEY);
   keyState.textContent = has ? '저장된 키가 있어요.' : '저장된 키가 없어요.';
   keyInput.value = '';
   keyInput.placeholder = has ? '•••••••• (저장됨, 바꾸려면 새로 입력)' : 'sk-ant-…';
+  $('s-settings').hidden = has && !adminOpen;
+  $('s-nokey').hidden = has;
+  $('s-admin').hidden = !has || adminOpen;
 }
+$('s-admin').addEventListener('click', () => {
+  adminOpen = true;
+  refreshKeyState();
+  $('s-settings').open = true;
+  $('s-settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 $('s-key-save').addEventListener('click', () => {
   const v = keyInput.value.trim();
   if (!v) { keyState.textContent = '키를 입력해 주세요.'; return; }
   store.set(KEY, v);
+  adminOpen = true; // 저장 확인 문구가 보이도록 이번에는 설정을 열어 둔다
   refreshKeyState();
 });
 $('s-key-clear').addEventListener('click', () => { store.del(KEY); refreshKeyState(); });

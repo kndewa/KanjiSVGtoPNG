@@ -1,7 +1,7 @@
 // 풀이 추천 탭 — Claude 호출, 결과와 자동 검사 (원고 데이터는 쓰지 않음)
 import { decompose } from './decompose.js';
 import { systemText, userText, chatPrompt, SCHEMA, STORY_MAX } from './prompt.js';
-import { check, manuscriptText, storyLength } from './checks.js';
+import { check, storyLength } from './checks.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -285,11 +285,11 @@ function showResult(result, apiMsg) {
   if (general) r.append(general);
 
   (result.stories || []).forEach((s, i) => {
-    const copyBtn = el('button', { type: 'button', text: '이 안으로 원고 복사' });
+    const copyBtn = el('button', { type: 'button', text: '풀이 복사' });
     copyBtn.addEventListener('click', async () => {
-      const ok = await copyText(manuscriptText(kanji, result, i));
+      const ok = await copyText(s.text);
       copyBtn.textContent = ok ? '복사했어요' : '복사 실패';
-      setTimeout(() => { copyBtn.textContent = '이 안으로 원고 복사'; }, 1500);
+      setTimeout(() => { copyBtn.textContent = '풀이 복사'; }, 1500);
     });
     r.append(el('article', { class: `story${i === 0 ? ' first' : ''}` },
       el('h3', { text: i === 0 ? `안 ${i + 1} (추천)` : `안 ${i + 1}` }),

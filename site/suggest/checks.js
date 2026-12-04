@@ -68,14 +68,3 @@ function checkStory(s, result, kanji, max) {
   }
   return warn;
 }
-
-/** 원고에 붙여 넣기 쉬운 텍스트 */
-export function manuscriptText(kanji, result, storyIndex = 0) {
-  const s = (result.stories || [])[storyIndex] || { text: '' };
-  const L = [];
-  L.push(`${kanji} ${result.hunum || ''}`.trim());
-  L.push(`音 ${(result.on || []).join('·') || '-'} / 訓 ${(result.kun || []).join('·') || '-'}`);
-  L.push(`풀이: ${s.text}`);
-  for (const w of result.words || []) L.push(`${w.word} ${w.meaning} [${w.hunum}]`);
-  return L.join('\n');
-}

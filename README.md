@@ -3,7 +3,7 @@
 엑셀 한자 교재 작업을 돕는 웹 페이지입니다. 탭이 두 개 있습니다.
 
 - **획순 이미지**: 한자(와 히라가나·가타카나)를 입력하면 **획순이 차례대로 그려진 가로 띠 PNG**를 만듭니다. 엑셀 셀에 넣기 위한 용도입니다.
-- **풀이 추천** (`#suggest`): 한자 1글자를 넣으면 美親日本語 한자책 형식의 구성 칸 · 풀이 후보 · 사용례 단어를 Claude가 추천합니다. 아래 "풀이 추천 탭" 참고.
+- **풀이 추천** (`#suggest`): 한자 한 글자를 넣으면 美親日本語 한자책 형식의 구성 칸 · 풀이 후보 · 사용례 단어를 Claude가 추천합니다. 아래 "풀이 추천 탭" 참고.
 
 ## 획순 이미지 탭
 
@@ -21,11 +21,12 @@
 
 ## 풀이 추천 탭
 
-1. 한자 1글자(와 선택으로 훈음)를 넣고 **부품 찾기**.
-2. 부품이 자동으로 채워집니다. 책에 이미 있는 글자면 "이미 책에 있음"과 원고의 부품이, 아니면 AnimCJK 자동 분해가 들어갑니다. 원고는 일본어 글꼴 모양 기준이라 다를 수 있으니 직접 고쳐도 됩니다.
-3. 부품 중 책의 표제자(예: 校의 交, 鳩의 九)가 있으면 **짝 무리**로 잡고, 그 무리에서 쓴 부품 이름과 참고할 부품 뜻 표를 보여 줍니다. 이 단계는 AI 없이 계산합니다.
-4. **추천 받기**: 설정에 넣은 본인 Anthropic API 키로 브라우저에서 바로 Claude를 부릅니다. 키가 없으면 **프롬프트만 복사**해서 Claude 채팅에 붙여 넣고, 받은 JSON을 "채팅 결과 붙여 넣기"에 넣으면 같은 화면으로 볼 수 있습니다.
-5. 결과에는 자동 검사 경고(RULES.md 기준: [ ] 짝, 표제자에 [ ], 음 유지, 짝 무리 이름 등)가 붙고, 단어에는 항상 "사전 확인 필요"가 붙습니다. **이 안으로 원고 복사** 버튼으로 붙여 넣기 쉬운 텍스트를 복사합니다.
+1. 한자 한 글자(와, 알면 훈음)를 넣으면 **부수** 칸이 바로 채워집니다. 책에 이미 있는 글자면 "이미 책에 있어요"와 원고 구성 칸의 부수가, 아니면 AnimCJK 자동 분해가 들어갑니다. 틀렸으면 고치면 됩니다.
+2. 부수 중 책의 표제자(예: 校의 交, 鳩의 九)가 있으면 **같은 무리**로 잡고, 그 무리에서 써 온 부수 이름을 한 줄로 보여 줍니다(예: 亠 삿갓 두 · 父 어른 부). 이 단계는 AI 없이 계산합니다.
+3. **추천 받기**: 설정(처음 한 번)에 넣은 Anthropic API 키로 브라우저에서 바로 Claude를 부릅니다. 키가 없으면 맨 아래 **API 키 없이 쓰기**에서 질문을 복사해 Claude 채팅에 붙여 넣고, 채팅의 답을 그대로 붙여 넣으면 같은 화면으로 볼 수 있습니다.
+4. 결과에는 자동 검사 경고(RULES.md 기준: [ ] 짝, 표제자에 [ ], 음 유지, 같은 무리 이름 등)가 붙고, 단어에는 항상 "사전 확인 필요"가 붙습니다. **이 안으로 원고 복사** 버튼으로 붙여 넣기 쉬운 텍스트를 복사합니다.
+
+화면은 컴퓨터에 익숙하지 않은 분도 쓸 수 있게 단순하게 두었습니다. 원고의 부수별 뜻 목록(`components.json`)은 화면에 표로 보여 주지 않고, Claude에게 보내는 질문 안에만 넣습니다.
 
 - API 키는 그 브라우저의 localStorage에만 저장됩니다. 코드·저장소·이 사이트 서버에는 남지 않습니다. **키 지우기** 버튼으로 지울 수 있습니다. 요금은 그 키의 계정으로 청구됩니다.
 - 모델: 기본 Claude Sonnet 5.5, 설정에서 Opus 5.5 또는 직접 입력으로 바꿀 수 있습니다.
@@ -34,7 +35,7 @@
 
 ### 원고 자료 갱신
 
-`handoff/components.json`(부품 뜻 사전)과 `handoff/RULES.md`(풀이 규칙)가 사이트로 복사됩니다.
+`handoff/components.json`(부수 뜻 사전)과 `handoff/RULES.md`(풀이 규칙)가 사이트로 복사됩니다.
 원고가 바뀌면 자기 PC에서 `handoff/build_components.py`로 `components.json`만 다시 만들어 올립니다.
 **원고 원본(`entries.json`, `kanjibook_clean.md`, 엑셀)은 저장소에 넣지 않습니다.**
 
@@ -44,10 +45,10 @@
 
 ```
 site/            웹 페이지 (index.html, app.js, render.js, style.css, vendor/jszip)
-site/suggest/    풀이 추천 탭 (decompose: acjk 분해, groups: 짝 무리, prompt, checks: 자동 검사, suggest: 화면)
+site/suggest/    풀이 추천 탭 (decompose: acjk 분해, groups: 같은 무리, prompt, checks: 자동 검사, suggest: 화면)
 site/vendor/anthropic-sdk.js  Anthropic TypeScript SDK 1.11.0 브라우저용 묶음
-animcjk/         AnimCJK dictionaryJa.txt(부품 분해)와 라이선스 전문
-handoff/         풀이 규칙(RULES.md), 부품 뜻 사전(components.json), 작업 문서
+animcjk/         AnimCJK dictionaryJa.txt(부수 분해)와 라이선스 전문
+handoff/         풀이 규칙(RULES.md), 부수 뜻 사전(components.json), 작업 문서
 scripts/build.js site/ 와 SVG·분해·사전 데이터를 합쳐 dist/ 를 만듦
 svgsJa/          한자 SVG (AnimCJK, 파일 이름 = 유니코드 10진수)
 svgsKana/        가나 SVG
@@ -94,6 +95,6 @@ node conversion_grey.js --input <SVG 폴더> --output <PNG 폴더> --concurrency
 ## 출처
 
 획순 데이터: [AnimCJK](https://github.com/parsimonhi/animCJK) (MakeMeAHanzi, Arphic PL KaitiM GB / UKai 글꼴 기반, Arphic Public License).
-부품 분해: AnimCJK `dictionaryJa.txt` (Unihan 기반, GNU LGPL 3.0 이상). 라이선스 전문과 출처는 [`animcjk/`](animcjk/README.md).
+부수 분해: AnimCJK `dictionaryJa.txt` (Unihan 기반, GNU LGPL 3.0 이상). 라이선스 전문과 출처는 [`animcjk/`](animcjk/README.md).
 ZIP 생성: [JSZip](https://stuk.github.io/jszip/) (MIT).
 Claude 호출: [Anthropic TypeScript SDK](https://github.com/anthropics/anthropic-sdk-typescript) (Apache-2.0, `site/vendor/anthropic-sdk.LICENSE.txt`).

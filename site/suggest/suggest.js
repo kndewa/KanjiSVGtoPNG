@@ -1,4 +1,4 @@
-// 풀이 추천 탭 — 탭 전환, 부품·짝 무리 표시, Claude 호출, 결과와 자동 검사
+// 풀이 추천 탭 — 탭 전환, 부수·짝 무리 표시, Claude 호출, 결과와 자동 검사
 import { analyze, gather, splitParts } from './groups.js';
 import { systemText, userText, chatPrompt, SCHEMA } from './prompt.js';
 import { check, manuscriptText } from './checks.js';
@@ -111,48 +111,42 @@ async function copyText(text) {
   }
 }
 
-// ── 1·2단계: 글자 → 부품 · 짝 무리 · 참고 뜻 ─────────────────────────────
+// ── 1단계: 한자를 넣으면 바로 부수 · 짝 무리를 채운다 ─────────────────────
 const kanjiInput = $('s-kanji');
 const hunumInput = $('s-hunum');
 const partsInput = $('s-parts');
-const msg = $('s-message');
 const status = $('s-status');
 
 let state = null; // { data, info, parts, gathered }
+let loadedFor = '';
 
-async function start() {
-  const ch = Array.from(kanjiInput.value.trim())[0];
-  if (!ch) { say(msg, 'warn', '한자를 한 글자 넣어 주세요.'); return; }
-  if (!/\p{Script=Han}/u.test(ch)) { say(msg, 'warn', `"${ch}"는 한자가 아니에요.`); return; }
-  kanjiInput.value = ch;
-  say(msg, 'ok', '불러오는 중…');
+async function prepare() {
+  const ch = Array.from(kanjiInput.value.trim())[0] || '';
+  if (ch === loadedFor) return state;
+  loadedFor = ch;
+  state = null;
+  $('s-info').hidden = true;
+  $('s-result-panel').hidden = true;
+  say(status, '', '');
+  if (!ch) return null;
+  if (!/\p{Script=Han}/u.test(ch)) { say(status, 'warn', `"${ch}"는 한자가 아니에요.`); return null; }
   let data;
   try {
     data = await loadData();
   } catch (e) {
-    say(msg, 'error', `데이터를 불러오지 못했어요. 새로고침해 주세요. (${e.message})`);
-    return;
+    loadedFor = '';
+    say(status, 'error', `자료를 불러오지 못했어요. 새로고침(F5)해 주세요. (${e.message})`);
+    return null;
   }
+  if (loadedFor !== ch) return state; // 기다리는 사이 다른 글자로 바뀜
   const info = analyze(ch, data);
   state = { data, info, parts: info.defaultParts, gathered: null };
   partsInput.value = info.defaultParts.join(' ');
-  say(msg, '', '');
-  if (!info.auto.raw && !info.inBook) say(msg, 'warn', `${ch}는 자동 분해 데이터에 없어요. 부품을 직접 넣어 주세요.`);
-
   $('s-inbook').hidden = !info.inBook;
-  const auto = info.auto.raw
-    ? `자동 분해(AnimCJK): ${info.auto.level1.join(' · ')}` +
-      (Object.keys(info.auto.level2).length
-        ? ` → 더 쪼개면 ${Object.entries(info.auto.level2).map(([k, v]) => `${k} = ${v.join(' + ')}`).join(', ')}`
-        : '')
-    : '자동 분해 없음';
-  $('s-auto').textContent = info.inBook ? `${auto}. 이미 책에 있는 글자라 원고의 부품을 넣어 두었어요.` : auto;
-
-  $('s-parts-panel').hidden = false;
-  $('s-ask-panel').hidden = false;
-  $('s-result-panel').hidden = true;
-  say(status, '', '');
+  $('s-info').hidden = false;
+  if (!info.defaultParts.length) say(status, 'warn', `${ch}의 부수를 찾지 못했어요. 부수 칸에 직접 넣어 주세요.`);
   updateParts();
+  return state;
 }
 
 function updateParts() {
@@ -160,58 +154,30 @@ function updateParts() {
   state.parts = splitParts(partsInput.value);
   state.gathered = gather(state.info, state.parts, state.data);
   renderGroups();
-  renderRefs();
 }
 
+// 같은 무리(짝)가 있으면 그 무리에서 써 온 부수 이름만 짧게 보여 준다
 function renderGroups() {
   const box = $('s-groups');
   box.replaceChildren();
-  const { kanji } = state.info;
-  if (!state.gathered.groups.length) {
-    box.append(el('p', { class: 'hint', text: '짝 무리: 없음 (부품 중 책의 표제자인 글자가 없어요)' }));
-    return;
-  }
   for (const g of state.gathered.groups) {
-    const list = el('ul');
-    for (const p of g.partNames) {
-      const names = p.names.length ? p.names.map((n) => `'${n.name}'(${short(n.kanji)})`).join(', ') : '원고 기록 없음';
-      list.append(el('li', {}, el('span', { class: 'cjk part', text: p.char }), ` ${names}`));
-    }
+    const named = g.partNames.filter((p) => p.names.length);
     box.append(el('div', { class: 'group' },
-      el('p', {},
-        el('b', { text: '짝 무리 ' }), el('span', { class: 'cjk', text: g.head }), ` — ${kanji}에 ${g.head}가 들어 있어요. `,
-        el('span', { class: 'cjk', text: `${g.head} = ${g.parts.join(' + ')}` }),
-        ` · 같은 무리: `, el('span', { class: 'cjk', text: short(g.members) })),
-      list));
+      el('p', {}, el('b', { text: '같은 무리 ' }), el('span', { class: 'cjk', text: g.head }),
+        ` (${short(g.members)})에서 써 온 이름 — 추천도 이 이름을 이어 써요`),
+      named.length
+        ? el('p', { class: 'group-names' }, ...named.flatMap((p, i) => [
+          i ? ' · ' : '',
+          el('span', { class: 'cjk part', text: p.char }), ` ${p.names.map((n) => n.name).join(' / ')}`]))
+        : null));
   }
 }
 
-function renderRefs() {
-  const body = $('s-refs');
-  body.replaceChildren();
-  for (const r of state.gathered.refs) {
-    const role = r.role === '구성' ? '' : r.role;
-    if (!r.meanings.length) {
-      body.append(el('tr', { 'data-char': r.char },
-        el('th', { class: 'cjk' }, r.char, role ? el('small', { text: role }) : null),
-        el('td', { class: 'muted', text: state.gathered.groups.some((g) => g.head === r.char) ? '책의 표제자 (위 짝 무리로 나눠 씀)' : '원고에 없음' }),
-        el('td')));
-      continue;
-    }
-    r.meanings.forEach((m, i) => {
-      const tr = el('tr', { 'data-char': r.char });
-      if (i === 0) tr.append(el('th', { class: 'cjk', rowspan: String(r.meanings.length) }, r.char, role ? el('small', { text: role }) : null));
-      tr.append(el('td', { text: m.name }), el('td', { class: 'cjk', text: short(m.kanji, 16) }));
-      body.append(tr);
-    });
-  }
-}
-
-$('s-analyze').addEventListener('click', start);
-kanjiInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) start(); });
+kanjiInput.addEventListener('input', (e) => { if (!e.isComposing) prepare(); });
+kanjiInput.addEventListener('compositionend', () => prepare());
 partsInput.addEventListener('input', updateParts);
 
-// ── 3단계: 프롬프트 · Claude 호출 ─────────────────────────────────────
+// ── 2단계: 질문 만들기 · Claude 호출 ─────────────────────────────────────
 function prompts() {
   const hunum = hunumInput.value.trim();
   return {
@@ -221,39 +187,49 @@ function prompts() {
   };
 }
 
+async function ready() {
+  await prepare();
+  if (!state) {
+    if (!status.textContent) say(status, 'warn', '먼저 한자를 한 글자 넣어 주세요.');
+    kanjiInput.focus();
+  }
+  return state;
+}
+
 $('s-copy').addEventListener('click', async () => {
-  if (!state) return;
+  if (!(await ready())) return;
   const p = prompts();
   const ok = await copyText(chatPrompt(p.system, p.user));
-  say(status, ok ? 'ok' : 'error', ok ? '프롬프트를 복사했어요. Claude 채팅에 붙여 넣으세요.' : '복사하지 못했어요. 브라우저가 클립보드를 막았을 수 있어요.');
+  say(status, ok ? 'ok' : 'error', ok ? '질문을 복사했어요. Claude 채팅에 붙여 넣으세요.' : '복사하지 못했어요. 다시 눌러 주세요.');
 });
 
-$('s-paste-show').addEventListener('click', () => {
-  if (!state) return;
-  const raw = $('s-paste').value.trim().replace(/^```(?:json)?\s*|\s*```$/g, '');
+$('s-paste-show').addEventListener('click', async () => {
+  if (!(await ready())) return;
+  const raw = $('s-paste').value;
+  const a = raw.indexOf('{');
+  const b = raw.lastIndexOf('}');
   try {
-    showResult(JSON.parse(raw), null);
+    showResult(JSON.parse(raw.slice(a, b + 1)), null);
     say(status, '', '');
   } catch {
-    say(status, 'error', 'JSON으로 읽을 수 없어요. 채팅 답변의 { 부터 } 까지만 붙여 넣어 주세요.');
+    say(status, 'error', '답을 읽지 못했어요. 채팅의 답을 처음부터 끝까지 그대로 붙여 넣어 주세요.');
   }
 });
 
 const runBtn = $('s-run');
 runBtn.addEventListener('click', async () => {
-  if (!state) return;
+  if (!(await ready())) return;
   const key = store.get(KEY);
   if (!key) {
     $('s-settings').open = true;
-    say(status, 'warn', '설정에서 API 키를 먼저 저장해 주세요. 키가 없으면 "프롬프트만 복사"를 쓰세요.');
-    keyInput.focus();
+    say(status, 'warn', '아래 설정에서 API 키를 먼저 저장해 주세요. 키가 없으면 맨 아래 "API 키 없이 쓰기"를 쓰세요.');
     return;
   }
   const model = currentModel();
-  if (!model) { $('s-settings').open = true; say(status, 'warn', '모델 ID를 입력해 주세요.'); return; }
+  if (!model) { $('s-settings').open = true; say(status, 'warn', '설정에서 모델 ID를 넣어 주세요.'); return; }
 
   runBtn.disabled = true;
-  say(status, 'ok', `${model}에 묻는 중… (보통 30초~1분)`);
+  say(status, 'ok', '추천을 만드는 중이에요… 30초~1분쯤 걸려요.');
   try {
     const p = prompts();
     const msgOut = await callClaude(key, model, p);
@@ -294,7 +270,7 @@ async function callClaude(apiKey, model, p) {
 }
 
 function explain(e) {
-  if (e.message === 'REFUSAL') return '모델이 이 요청에 답하지 않았어요. 부품이나 훈음을 바꿔 다시 해 보세요.';
+  if (e.message === 'REFUSAL') return '모델이 이 요청에 답하지 않았어요. 부수나 훈음을 바꿔 다시 해 보세요.';
   if (e.message === 'MAX_TOKENS') return '답이 너무 길어져 중간에 끊겼어요. 다시 눌러 보세요.';
   if (e instanceof SyntaxError) return '모델의 답을 JSON으로 읽지 못했어요. 다시 눌러 보세요.';
   switch (e?.status) {
@@ -307,7 +283,7 @@ function explain(e) {
   }
 }
 
-// ── 4단계: 결과 ───────────────────────────────────────────────────────
+// ── 결과 ───────────────────────────────────────────────────────
 function storyText(text) {
   // [X] 부분을 강조해서 보여 준다
   const p = el('p', { class: 'story-text' });

@@ -27,7 +27,7 @@ export function bracketed(text) {
 
 /**
  * @param result 모델이 낸 JSON
- * @param ctx { kanji, hunum(사용자 입력 또는 ''), groups(gather 결과), components(부품 뜻 사전) }
+ * @param ctx { kanji, hunum(사용자 입력 또는 ''), groups(gather 결과), components(부수 뜻 사전) }
  * @returns {{ general: string[], stories: string[][], words: string[][] }}
  */
 export function check(result, ctx) {
@@ -70,7 +70,7 @@ function checkStory(s, i, result, ctx) {
 
   for (const x of inText) {
     if (x === ctx.kanji) warn.push(`표제자 ${x}에 [ ]를 달았습니다.`);
-    else if (!HAN.test(x)) warn.push(`[${x}]: [ ] 안에는 한자 부품만 넣습니다.`);
+    else if (!HAN.test(x)) warn.push(`[${x}]: [ ] 안에는 부수 한자만 넣습니다.`);
     else if (!comps.includes(x)) warn.push(`[${x}]가 구성 칸에 없습니다.`);
   }
   for (const c of comps) {

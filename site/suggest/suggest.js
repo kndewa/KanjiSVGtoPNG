@@ -1,6 +1,6 @@
 // 풀이 추천 탭 — Claude 호출, 결과와 자동 검사 (원고 데이터는 쓰지 않음)
 import { decompose } from './decompose.js';
-import { systemText, userText, chatPrompt, SCHEMA } from './prompt.js';
+import { systemText, userText, chatPrompt, SCHEMA, STORY_MAX } from './prompt.js';
 import { check, manuscriptText, storyLength } from './checks.js';
 
 const $ = (id) => document.getElementById(id);
@@ -55,6 +55,20 @@ const syncModel = () => { $('s-model-custom-wrap').hidden = modelSel.value !== '
 modelSel.addEventListener('change', () => { store.set(MODEL, modelSel.value); syncModel(); });
 modelCustom.addEventListener('change', () => store.set(MODEL_CUSTOM, modelCustom.value.trim()));
 syncModel();
+// 풀이 글자 수 제한 (설정에서 바꿈, 비우면 기본값)
+const MAX_KEY = 'kanji-suggest-story-max';
+const maxInput = $('s-max');
+const storyMax = () => {
+  const n = parseInt(maxInput.value, 10);
+  return n >= 10 && n <= 500 ? n : STORY_MAX;
+};
+maxInput.value = store.get(MAX_KEY) || STORY_MAX;
+maxInput.addEventListener('change', () => {
+  const n = storyMax();
+  maxInput.value = n;
+  store.set(MAX_KEY, String(n));
+});
+
 const currentModel = () => (modelSel.value === 'custom' ? modelCustom.value.trim() : modelSel.value);
 
 // ── 데이터 (탭을 처음 열 때 한 번만) ─────────────────────────────────────
@@ -141,7 +155,8 @@ kanjiInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isCo
 
 // ── 질문 만들기 · Claude 호출 ───────────────────────────────────────────
 function prompts() {
-  return { system: systemText(state.data.rules), user: userText(state.kanji, state.auto) };
+  const max = storyMax();
+  return { system: systemText(state.data.rules, max), user: userText(state.kanji, state.auto, max) };
 }
 
 async function ready() {
@@ -259,7 +274,7 @@ function showResult(result, apiMsg) {
   const { kanji } = state;
   const r = $('s-result');
   r.replaceChildren();
-  const checks = check(result, kanji);
+  const checks = check(result, kanji, storyMax());
 
   r.append(el('div', { class: 'head-entry' },
     el('span', { class: 'head-char cjk', text: kanji }),

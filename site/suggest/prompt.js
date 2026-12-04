@@ -1,8 +1,8 @@
 // 프롬프트 만들기 — 시스템(매번 같음, 캐시) + 사용자 메시지(글자마다 다름) + 출력 JSON 스키마
 // 원고(책 데이터)는 참조하지 않는다. 구성 칸의 부수 이름은 선생님이 직접 정한다.
 
-// 풀이 글자 수 제한 — 원고 엑셀 한 칸에 들어가는 길이. 바꾸려면 이 숫자만 고치면 된다.
-// 공백, [ ] 표시, (※ …) 주석까지 모두 센다. (원고에서 가장 긴 풀이: No.0533 嶺, 65자)
+// 풀이 글자 수 제한의 기본값 — 원고 엑셀 한 칸에 들어가는 길이. 화면의 설정에서 바꿀 수 있다.
+// 공백, [ ] 표시, (※ …) 주석까지 모두 센다. (참고: 원고에서 가장 긴 풀이는 No.0533 嶺, 65자)
 export const STORY_MAX = 65;
 
 const ROLE = `너는 美親日本語 한자책의 공동 집필 검토자다. 아래 규칙대로, 외우기 쉬운 이야기를 제안한다. JSON만 출력한다.
@@ -10,7 +10,7 @@ const ROLE = `너는 美親日本語 한자책의 공동 집필 검토자다. �
 원고 전체는 주어지지 않는다. 규칙 문서에 예로 나온 무리(交·高·攵 무리 등)에 해당하는 글자면 그 뜻을 이어 쓰고, 아니면 외우기 쉬운 장면을 새로 만든다.
 구성 칸(부수 이름 목록)은 선생님이 직접 정하므로 따로 내지 않는다. 풀이 문장 안의 [ ] 표시만 규칙대로 단다.`;
 
-const OUTPUT_GUIDE = `## 출력 형식 (반드시 지킬 것)
+const outputGuide = (max) => `## 출력 형식 (반드시 지킬 것)
 
 JSON 객체 하나만 출력한다. 설명 문장이나 코드 블록 표시는 붙이지 않는다.
 
@@ -33,15 +33,15 @@ JSON 객체 하나만 출력한다. 설명 문장이나 코드 블록 표시는 
 - hunum: 표제자의 훈음 ("훈 음").
 - on / kun: 음독·훈독 (히라가나). 없으면 빈 배열.
 - stories: 2~3개. 가장 좋은 안을 첫째로.
-- **글자 수 제한**: 풀이(text) 하나는 공백, [ ] 표시, (※ …) 주석까지 모두 세어 **${STORY_MAX}자 이내**로 쓴다. 원고 엑셀 한 칸에 들어가야 하기 때문이다. 넘칠 것 같으면 장면을 줄이고, 주석은 꼭 필요할 때만 단다.
+- **글자 수 제한**: 풀이(text) 하나는 공백, [ ] 표시, (※ …) 주석까지 모두 세어 **${max}자 이내**로 쓴다. 원고 엑셀 한 칸에 들어가야 하기 때문이다. 넘칠 것 같으면 장면을 줄이고, 주석은 꼭 필요할 때만 단다.
 - basis: 이 안의 부수 뜻 근거가 의미·모양·짝 중 무엇인지 한 줄.
 - 풀이의 [ ] 안에는 부수 한자만 넣고, 표제자 자신에는 [ ]를 달지 않는다.
 - words: 4개. 원고 형식처럼 word는 "漢{かな}" (한자마다 바로 뒤에 읽기), meaning은 한국어 뜻, hunum은 들어간 한자의 훈음을 "・"로 이어 쓴다. 훈독 단어와 음독 단어를 섞는다.
 - notes: 검토자로서 덧붙일 말 (부수를 나눈 방법, 확인이 필요한 점 등). 없으면 빈 배열.`;
 
 /** 캐시할 시스템 텍스트: 역할 + RULES.md 전문 + 출력 형식 (글자와 상관없이 항상 같음) */
-export function systemText(rules) {
-  return `${ROLE}\n\n---\n\n${rules.trim()}\n\n---\n\n${OUTPUT_GUIDE}\n`;
+export function systemText(rules, max = STORY_MAX) {
+  return `${ROLE}\n\n---\n\n${rules.trim()}\n\n---\n\n${outputGuide(max)}\n`;
 }
 
 /**
@@ -49,7 +49,7 @@ export function systemText(rules) {
  * @param kanji 표제자
  * @param auto decompose() 결과 (AnimCJK 자동 분해, 참고용)
  */
-export function userText(kanji, auto) {
+export function userText(kanji, auto, max = STORY_MAX) {
   const L = [`## 표제자: ${kanji}`];
   if (auto && auto.raw && auto.level1.length) {
     const l2 = Object.entries(auto.level2).map(([k, v]) => `${k}=${v.join('+')}`).join(', ');
@@ -57,7 +57,7 @@ export function userText(kanji, auto) {
   }
   L.push('', '## 요청');
   L.push('- 외우기 쉬운 풀이 안 2~3개. 규칙 문서의 무리에 해당하면 그 뜻을 이어 쓴 안을 첫째로.');
-  L.push(`- 풀이는 띄어쓰기·[ ]·주석까지 모두 세어 ${STORY_MAX}자 이내.`);
+  L.push(`- 풀이는 띄어쓰기·[ ]·주석까지 모두 세어 ${max}자 이내.`);
   L.push('- 각 안에 근거(의미/모양/짝) 한 줄, 그리고 사용례 단어 4개.');
   L.push('- 출력 형식대로 JSON만.');
   return L.join('\n');

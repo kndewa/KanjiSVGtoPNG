@@ -111,6 +111,11 @@
           <span>모델 ID</span>
           <input id="s-model-custom" type="text" placeholder="claude-…" autocomplete="off" spellcheck="false">
         </label>
+        <label class="s-field">
+          <span>풀이 글자 수 제한 <small>(띄어쓰기·[ ]·주석까지 모두 셈)</small></span>
+          <input id="s-max" class="s-max" type="number" min="10" max="500" step="1" inputmode="numeric">
+          <small class="hint">참고: 원고에서 가장 긴 풀이는 No.0533 嶺, 65자예요.</small>
+        </label>
       </details>
 
       <details id="s-nokey" class="panel settings">

@@ -31,9 +31,9 @@ export function bracketed(text) {
  * @param kanji 표제자
  * @returns {{ general: string[], stories: string[][], words: string[][] }}
  */
-export function check(result, kanji) {
+export function check(result, kanji, max = STORY_MAX) {
   const general = [];
-  const stories = (result.stories || []).map((s) => checkStory(s, result, kanji));
+  const stories = (result.stories || []).map((s) => checkStory(s, result, kanji, max));
   if ((result.stories || []).length < 2) general.push('풀이 안이 2개보다 적습니다.');
 
   const words = (result.words || []).map((w) => {
@@ -46,12 +46,12 @@ export function check(result, kanji) {
   return { general, stories, words };
 }
 
-function checkStory(s, result, kanji) {
+function checkStory(s, result, kanji, max) {
   const warn = [];
   const text = s.text || '';
   const inText = bracketed(text);
   const len = storyLength(text);
-  if (len > STORY_MAX) warn.push(`풀이가 ${len}자로, 제한(${STORY_MAX}자)을 넘습니다.`);
+  if (len > max) warn.push(`풀이가 ${len}자로, 제한(${max}자)을 넘습니다.`);
   if (!inText.length) warn.push('[ ]로 표시한 부수가 없습니다.');
   for (const x of inText) {
     if (x === kanji) warn.push(`표제자 ${x}에 [ ]를 달았습니다.`);

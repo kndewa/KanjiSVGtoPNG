@@ -24,3 +24,6 @@ dist/
 
 # Old batch-conversion output (regenerate with conversion_grey.js)
 outputPNG_grey/
+
+# 풀이 추천 설정 비교 결과 (scripts/compare-suggest.mjs)
+compare-out/
